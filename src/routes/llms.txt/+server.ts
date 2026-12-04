@@ -42,9 +42,10 @@ export const GET = createLlmsTxtHandler({
 				'On-chip SRAM online softmax tiling, asynchronous TMA, and microscaling precision.',
 			links: [
 				{
-					title: 'Tri Dao et al. (2022–2024) FlashAttention 1, 2 & 3',
-					url: 'https://arxiv.org/abs/2205.14135',
-					description: 'O(N) linear IO via online softmax tiling in 256 KB on-chip SRAM'
+					title: 'Tri Dao et al. (2022–2026) FlashAttention 1, 2, 3 & 4',
+					url: 'https://arxiv.org/abs/2603.05451',
+					description:
+						'O(N) linear IO via online softmax tiling, Hopper TMA asynchrony, and Blackwell tcgen05 TMEM pipelining'
 				},
 				{
 					title: 'NVIDIA Hopper TMA & Blackwell NVFP4',

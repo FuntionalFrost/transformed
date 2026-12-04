@@ -21,17 +21,20 @@
 	let selectedNeuroDrug = $state<NeuroDrugId>('lisdexamfetamine');
 	let activeLabTab = $state<LabTabId>('bitboard');
 
-	const years = [2017, 2021, 2022, 2023, 2024, 2025, 2026];
+	const years = [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
 	const categoryList = Object.values(CATEGORIES) as CategoryInfo[];
 
 	const yearLabels: Record<number, string> = {
 		2017: '2017: Attention Revolution & Matrix Tensor Cores',
-		2021: '2021: Relative Position (RoPE), Code CLM & BF16',
+		2018: '2018: Causal Decoder-Only Autoregressive Pre-Training',
+		2019: '2019: Multi-Query Attention (MQA) & KV Bandwidth Compression',
+		2020: '2020: Empirical Scaling Laws, In-Context Learning & BF16 Ampere',
+		2021: '2021: Sparse MoE Routing, Relative Position (RoPE) & Code pass@k',
 		2022: '2022: Compute-Optimal Scaling, FlashAttention & The ReAct Cycle',
-		2023: '2023: llama.cpp, Ollama, FlashAttention-2 & Deterministic Diffs',
-		2024: '2024: FlashAttention-3, Blackwell NVFP4 & Latent Context (MLA)',
-		2025: '2025: AMD RDNA 4 WMMA, Test-Time Scaling & Critic-Free RL',
-		2026: '2026: Industrial MCP, Micro-VM Sandboxes & Autonomous SEA'
+		2023: '2023: GGUF Quantization, GQA, FlashAttention-2, PagedAttention & Patching',
+		2024: '2024: MLA Latent Context, FlashAttention-3, MTP, Blackwell & GRPO',
+		2025: '2025: Test-Time Search, Native Sparse Attention, Sandbox RL & RDNA 4',
+		2026: '2026: MCP Micro-VMs, FlashAttention-4, Hybrid DeltaNet & Typed Decisions'
 	};
 
 	let categoryCounts = $derived.by(() => {

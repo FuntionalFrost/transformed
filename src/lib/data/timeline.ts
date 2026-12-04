@@ -144,6 +144,292 @@ export const TIMELINE_MILESTONES: Milestone[] = [
 		]
 	},
 	{
+		id: 'causal-decoder-2018',
+		year: 2018,
+		period: 'Jun 2018',
+		title: 'Causal Decoder-Only Self-Attention & Autoregressive Pre-Training',
+		subtitle:
+			'Replacing task-specific encoder-decoders with unified upper-triangular masked next-token pre-training',
+		category: 'architecture',
+		authors: 'Radford, Narasimhan, Salimans & Sutskever (OpenAI)',
+		paperTitle: 'Improving Language Understanding by Generative Pre-Training',
+		tags: ['Causal Masking', 'Decoder-Only', 'Autoregressive CLM', 'Unsupervised Pre-Training'],
+		summary:
+			'The original 2017 Transformer paired a bidirectional encoder with a cross-attention decoder specifically for machine translation. Causal decoder-only architectures stripped away the encoder, enforcing strict left-to-right causality via an upper-triangular mask so a single generative backbone could pre-train on arbitrary text and source code.',
+		equations: [
+			{
+				label: 'Upper-Triangular Causal Masked Attention',
+				latex:
+					'\\text{Attention}(Q, K, V) = \\text{softmax}\\!\\left(\\frac{QK^T}{\\sqrt{d_k}} + M\\right)V, \\quad M_{ij} = \\begin{cases} 0 & i \\ge j \\\\ -\\infty & i < j \\end{cases}',
+				displayMode: true,
+				terms: [
+					{
+						symbol: 'M_{ij}',
+						name: 'Causal Mask Matrix',
+						explanation:
+							'Prevents position i from attending to future tokens j > i by clamping upper-triangular logits to -\\infty prior to softmax.'
+					},
+					{
+						symbol: '\\mathcal{L}_{\\text{CLM}}',
+						name: 'Autoregressive Objective',
+						explanation:
+							'Trains every token position simultaneously via -\\sum_t \\log P(x_t \\mid x_{<t}; \\theta) in a single parallel forward pass.'
+					}
+				]
+			}
+		],
+		architecturalShift: {
+			from: 'Task-bound encoder-decoder translation stacks requiring paired labeled corpora',
+			to: 'Unified decoder-only causal Transformer pre-trained end-to-end on unlabeled sequential streams',
+			mechanism:
+				'Lower-triangular attention visibility masking paired with teacher-forced next-token cross-entropy.'
+		},
+		impactOnCodingAgents: [
+			'Unified code understanding, generation, and tool-invocation under one homogeneous autoregressive interface.',
+			'Allowed key-value states of past prefixes to be cached incrementally across generation steps without recomputing an encoder stack.'
+		],
+		technicalDeepDive:
+			'By eliminating cross-attention and bidirectional encoder states, every layer in a decoder-only Transformer shares the exact same causal structure. This uniformity simplified distributed tensor parallelism, enabled prompt-based zero-shot task specification, and established the prefix-caching invariant that modern coding agents rely on.',
+		interactiveToolId: 'attention',
+		metrics: [
+			{ label: 'Stack Symmetry', value: 'Decoder-Only', delta: 'no cross-attention' },
+			{ label: 'Prefix Caching', value: 'Incremental', delta: 'causal KV reuse' }
+		]
+	},
+	{
+		id: 'mqa-2019',
+		year: 2019,
+		period: 'Nov 2019',
+		title: 'Multi-Query Attention (MQA) & KV-Cache Bandwidth Compression',
+		subtitle:
+			'Sharing a single key-value write head across all query heads to relieve memory-bound autoregressive decoding',
+		category: 'architecture',
+		authors: 'Noam Shazeer (Google)',
+		paperTitle: 'Fast Transformer Decoding: One Write-Head is All You Need',
+		paperRef: 'arXiv:1911.02150',
+		tags: ['MQA', 'KV-Cache', 'Memory Bandwidth', 'Arithmetic Intensity', 'GQA Ancestor'],
+		summary:
+			'Standard Multi-Head Attention (MHA) stores independent Key and Value tensors for every attention head. During token-by-token decoding, reloading massive KV caches from HBM saturates memory bandwidth before Tensor Cores can compute. Multi-Query Attention collapses all K and V heads into a single shared head while preserving full multi-head Queries.',
+		equations: [
+			{
+				label: 'Shared Key-Value Multi-Query Projection',
+				latex:
+					'\\text{head}_i = \\text{Attention}\\!\\left(XW_i^Q,\\; XW^K,\\; XW^V\\right), \\quad M_{\\text{KV,MQA}} = \\frac{1}{n_h} M_{\\text{KV,MHA}}',
+				displayMode: true,
+				terms: [
+					{
+						symbol: 'W_i^Q',
+						name: 'Per-Head Query Projection',
+						explanation:
+							'Each of the n_h attention heads retains its own learned query subspace to attend to diverse syntactic patterns.'
+					},
+					{
+						symbol: 'W^K, W^V',
+						name: 'Shared Key & Value Projections',
+						explanation:
+							'Single key-value tensor pair broadcast across all query heads, shrinking HBM KV-cache traffic by factor n_h.'
+					}
+				]
+			}
+		],
+		architecturalShift: {
+			from: 'Full Multi-Head Attention caching n_h separate Key-Value heads per layer in HBM',
+			to: 'Asymmetric Query-to-KV sharing (MQA and later Grouped-Query Attention, GQA)',
+			mechanism:
+				'Sharing one Key-Value projection across query heads to raise decode arithmetic intensity and cut KV cache bytes by an order of magnitude.'
+		},
+		impactOnCodingAgents: [
+			'Directly established the KV-cache compression lineage culminating in Grouped-Query Attention (GQA) and Multi-Head Latent Attention (MLA).',
+			'Unlocked higher concurrent batch sizes and lower time-between-tokens when serving long repository contexts.'
+		],
+		technicalDeepDive:
+			'Autoregressive decoding generates one token per step (M = 1 GEMV), placing Tensor Cores in a severely memory-bandwidth-bound regime. Shazeer proved that reducing KV heads from n_h down to 1 cuts KV HBM reads by 8x–64x with minimal perplexity degradation, laying the theoretical foundation for every modern KV compression scheme.',
+		interactiveToolId: 'mla',
+		metrics: [
+			{ label: 'KV Memory Traffic', value: '1 / n_heads', delta: 'up to 90%+ smaller KV' },
+			{ label: 'Decode Speedup', value: '3x–12x', delta: 'relieves HBM bandwidth wall' }
+		]
+	},
+	{
+		id: 'kaplan-scaling-2020',
+		year: 2020,
+		period: 'Jan 2020',
+		title: 'Empirical Neural Scaling Laws & In-Context Emergent Learning',
+		subtitle:
+			'Power-law loss predictability across compute, parameters, and data unlocking zero-gradient in-context prompting',
+		category: 'scaling',
+		authors: 'Kaplan, McCandlish, Brown et al. (OpenAI)',
+		paperTitle: 'Scaling Laws for Neural Language Models & Language Models are Few-Shot Learners',
+		paperRef: 'arXiv:2001.08361 · arXiv:2005.14165',
+		tags: ['Power Laws', 'Compute Scaling', 'In-Context Learning', 'Zero-Shot Prompting'],
+		summary:
+			'Rather than saturating unpredictably, Transformer cross-entropy loss was shown to follow smooth power laws over seven orders of magnitude in compute, parameters, and dataset size. Scaling to 175B parameters subsequently revealed emergent In-Context Learning: conditioning behavior on natural-language instructions and examples without gradient updates.',
+		equations: [
+			{
+				label: 'Joint Parameter-Dataset Loss Power Law',
+				latex:
+					'L(N, D) = \\left[ \\left(\\frac{N_c}{N}\\right)^{\\frac{\\alpha_N}{\\alpha_D}} + \\frac{D_c}{D} \\right]^{\\alpha_D}',
+				displayMode: true,
+				terms: [
+					{
+						symbol: 'N, D',
+						name: 'Model Parameters & Dataset Tokens',
+						explanation:
+							'Non-embedding parameter count and total training tokens; Chinchilla (2022) later refined their optimal compute allocation ratio.'
+					},
+					{
+						symbol: '\\alpha_N, \\alpha_D',
+						name: 'Scaling Exponents',
+						explanation:
+							'Empirical power-law decay slopes governing diminishing returns when one resource bottlenecks the other.'
+					}
+				]
+			},
+			{
+				label: 'Zero-Gradient In-Context Conditioning',
+				latex:
+					'P(y \\mid \\mathcal{D}_{\\text{ctx}}, x; \\theta) \\quad \\text{with } \\nabla_\\theta = 0',
+				displayMode: true,
+				terms: [
+					{
+						symbol: '\\mathcal{D}_{\\text{ctx}}',
+						name: 'Context Window Demonstrations',
+						explanation:
+							'Few-shot patterns, tool schemas, or codebase rules supplied purely inside the activation context.'
+					}
+				]
+			}
+		],
+		architecturalShift: {
+			from: 'Task-specific fine-tuning per downstream NLP task with unpredictable architecture tuning',
+			to: 'Predictable compute-budgeted pre-training yielding general-purpose in-context instruction followers',
+			mechanism:
+				'Smooth power-law loss scaling enabling forward-planned cluster training and activation-space task conditioning.'
+		},
+		impactOnCodingAgents: [
+			'Made system prompts, tool-calling schemas, and repository instructions work purely via attention activations without updating model weights.',
+			'Provided the mathematical baseline later recalibrated by Chinchilla (2022) for compute-optimal token-to-parameter balance.'
+		],
+		technicalDeepDive:
+			'Establishing smooth power laws transformed LLM engineering from empirical guesswork into predictable systems physics. Coupled with the discovery that large decoder Transformers perform implicit gradient-free meta-learning inside their context window, prompting replaced bespoke task heads as the primary software interface.',
+		interactiveToolId: 'chinchilla',
+		metrics: [
+			{ label: 'Scaling Range', value: '>7 OOM', delta: 'predictable compute power law' },
+			{ label: 'Adaptation Cost', value: '0 grad steps', delta: 'in-context task steering' }
+		]
+	},
+	{
+		id: 'bf16-ampere-2020',
+		year: 2020,
+		period: 'May 2020',
+		title: 'Hardware Numerical Standardization: BF16 & TF32 Tensor Cores',
+		subtitle: 'Eliminating underflow/overflow during multi-trillion token code pretraining',
+		category: 'hardware',
+		authors: 'NVIDIA (Ampere A100 Architecture) & Google Cloud TPU',
+		tags: ['BF16', 'TF32', 'Dynamic Range', 'Ampere Tensor Cores', 'FP32 Exponent'],
+		summary:
+			'Standard FP16 possessed only 5 exponent bits, causing frequent gradient underflows and requiring brittle dynamic loss scaling during code pre-training. BF16 matched FP32’s 8-bit dynamic range on TPU and Ampere Tensor Cores (alongside TF32), enabling stable mixed-precision pretraining at scale.',
+		equations: [
+			{
+				label: 'Brain Floating Point 16 Bit Specification',
+				latex:
+					'x_{\\text{BF16}} = (-1)^s \\cdot 2^{e - 127} \\cdot \\left(1 + \\frac{m}{128}\\right)',
+				displayMode: true,
+				terms: [
+					{
+						symbol: '8 \\text{ exponent bits}',
+						name: 'Wide Dynamic Range',
+						explanation:
+							'Matches FP32 exponent width, accommodating exponents from 10^{-38} to 10^{38}.'
+					},
+					{
+						symbol: '7 \\text{ mantissa bits}',
+						name: 'Reduced Precision',
+						explanation:
+							'Halves storage and doubles compute density while preserving stable gradient updates.'
+					}
+				]
+			}
+		],
+		architecturalShift: {
+			from: 'FP16 training with complex loss scalers and sudden vanishing gradients',
+			to: 'BF16 hardware-native mixed precision across TPU and NVIDIA Ampere clusters',
+			mechanism:
+				'Preserving the 8-bit exponent field of FP32 while truncating mantissa bits to fit within 16-bit register space.'
+		},
+		impactOnCodingAgents: [
+			'Enabled uninterrupted pretraining runs on heterogeneous code corpuses (C++, Python, SQL, Rust, Bash).',
+			'Doubled memory bandwidth utilization compared to FP32, making 10B+ to 70B+ parameter checkpoints standard.'
+		],
+		technicalDeepDive:
+			'Code datasets present extreme token frequency distributions—rare symbols, unique identifier hash names, and deep indentation tabs create high activation variances. BF16 prevents gradient explosions without loss scaling adjustments.',
+		interactiveToolId: 'precision',
+		metrics: [
+			{ label: 'Exponent Range', value: '8 bits', delta: 'identical to FP32' },
+			{ label: 'Memory Savings', value: '50%', delta: 'vs FP32 baseline' }
+		]
+	},
+	{
+		id: 'sparse-moe-2021',
+		year: 2021,
+		period: 'Jan 2021',
+		title: 'Sparse Mixture-of-Experts (MoE) & Conditional Compute Routing',
+		subtitle:
+			'Decoupling total parameter capacity from active per-token FLOPs via top-k router gating',
+		category: 'architecture',
+		authors: 'Fedus, Zoph & Shazeer (Google Brain)',
+		paperTitle:
+			'Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity',
+		paperRef: 'arXiv:2101.03961',
+		tags: [
+			'Mixture-of-Experts',
+			'Sparse Routing',
+			'Top-K Gating',
+			'Conditional Compute',
+			'Load Balancing'
+		],
+		summary:
+			'Dense Transformers activate 100% of network weights for every single token, tying memory capacity directly to inference latency. Sparse Mixture-of-Experts replaces monolithic FFN blocks with E parallel expert sub-networks and a learned router that dynamically dispatches each token to only the top-k active experts.',
+		equations: [
+			{
+				label: 'Sparse Top-K Expert Routing Output',
+				latex:
+					'\\mathbf{y}_t = \\sum_{i \\in \\text{TopK}(G(\\mathbf{x}_t))} G(\\mathbf{x}_t)_i \\cdot E_i(\\mathbf{x}_t), \\quad G(\\mathbf{x}_t) = \\text{softmax}(W_r \\mathbf{x}_t)',
+				displayMode: true,
+				terms: [
+					{
+						symbol: 'E_i(\\mathbf{x}_t)',
+						name: 'Expert Feed-Forward Sub-Network',
+						explanation:
+							'Independent MLP specialized during training for syntax, math, domain languages, or tool semantics.'
+					},
+					{
+						symbol: 'G(\\mathbf{x}_t)_i',
+						name: 'Learned Router Gate Weight',
+						explanation:
+							'Selects k << E active experts per token while an auxiliary load-balancing loss prevents expert collapse.'
+					}
+				]
+			}
+		],
+		architecturalShift: {
+			from: 'Monolithic dense FFN stacks executing identical matrix weights on every token',
+			to: 'Conditional sparse expert routing scaling total capacity into hundreds of billions of parameters at small-dense FLOP cost',
+			mechanism:
+				'Per-token linear router projections selecting sparse top-k FFN experts combined with capacity-factor balancing.'
+		},
+		impactOnCodingAgents: [
+			'Allows coding models to store vast multi-language API and syntax knowledge in 30B–671B total parameters while activating only 3B–37B per token.',
+			'Became the standard FFN backbone alongside MLA and hybrid linear attention in modern open-weights agentic systems.'
+		],
+		technicalDeepDive:
+			'Switch Transformers proved that even top-1 routing with auxiliary load-balancing losses trains stably at trillion-parameter scale while multiplying pre-training speedups. Combined later with shared-expert isolation and auxiliary-loss-free bias balancing, sparse MoE became fundamental to low-latency, high-capacity agent serving.',
+		metrics: [
+			{ label: 'Active vs Total Params', value: '~5%–15%', delta: 'conditional FLOP savings' },
+			{ label: 'Pre-Train Speedup', value: 'Up to 7x', delta: 'matched compute budget' }
+		]
+	},
+	{
 		id: 'rope-2021',
 		year: 2021,
 		period: 'Apr 2021',
@@ -281,57 +567,6 @@ export const TIMELINE_MILESTONES: Milestone[] = [
 		metrics: [
 			{ label: 'Evaluation Paradigm', value: 'Unit Tests', delta: 'replaces BLEU' },
 			{ label: 'Codex HumanEval pass@1', value: '28.8%', delta: 'baseline established' }
-		]
-	},
-	{
-		id: 'bf16-ampere-2021',
-		year: 2021,
-		period: '2021',
-		title: 'Hardware Numerical Standardization: BF16 Precision',
-		subtitle: 'Eliminating underflow/overflow during multi-trillion token code pretraining',
-		category: 'hardware',
-		authors: 'NVIDIA (Ampere Architecture) & Google Cloud TPU',
-		tags: ['BF16', 'Bfloat16', 'Dynamic Range', 'Ampere Tensor Cores', 'FP32 Exponent'],
-		summary:
-			'Standard FP16 possessed only 5 exponent bits, causing frequent gradient underflows and requiring brittle dynamic loss scaling during code pre-training. BF16 matched FP32’s 8-bit dynamic range, enabling stable pretraining on sparse syntax.',
-		equations: [
-			{
-				label: 'Brain Floating Point 16 Bit Specification',
-				latex:
-					'x_{\\text{BF16}} = (-1)^s \\cdot 2^{e - 127} \\cdot \\left(1 + \\frac{m}{128}\\right)',
-				displayMode: true,
-				terms: [
-					{
-						symbol: '8 \\text{ exponent bits}',
-						name: 'Wide Dynamic Range',
-						explanation:
-							'Matches FP32 exponent width, accommodating exponents from 10^{-38} to 10^{38}.'
-					},
-					{
-						symbol: '7 \\text{ mantissa bits}',
-						name: 'Reduced Precision',
-						explanation:
-							'Halves storage and doubles compute density while preserving stable gradient updates.'
-					}
-				]
-			}
-		],
-		architecturalShift: {
-			from: 'FP16 training with complex loss scalers and sudden vanishing gradients',
-			to: 'BF16 hardware-native mixed precision across all training clusters',
-			mechanism:
-				'Preserving the 8-bit exponent field of FP32 while truncating mantissa bits to fit within 16-bit register space.'
-		},
-		impactOnCodingAgents: [
-			'Enabled uninterrupted pretraining runs on heterogeneous code corpuses (C++, Python, SQL, Rust, Bash).',
-			'Doubled memory bandwidth utilization compared to FP32, making 10B+ to 70B+ parameter checkpoints standard.'
-		],
-		technicalDeepDive:
-			'Code datasets present extreme token frequency distributions—rare symbols, unique identifier hash names, and deep indentation tabs create high activation variances. BF16 prevents gradient explosions without loss scaling adjustments.',
-		interactiveToolId: 'precision',
-		metrics: [
-			{ label: 'Exponent Range', value: '8 bits', delta: 'identical to FP32' },
-			{ label: 'Memory Savings', value: '50%', delta: 'vs FP32 baseline' }
 		]
 	},
 	{
@@ -726,14 +961,69 @@ export const TIMELINE_MILESTONES: Milestone[] = [
 		impactOnCodingAgents: [
 			'Enabled developers to run local coding assistants on standard laptops without cloud subscriptions or network latency.',
 			'Democratized privacy-sensitive enterprise coding: proprietary codebases could now be refactored locally with zero data egress.',
-			'Became the universal foundational C/C++ inference runtime powering Ollama, LM Studio, Jan, and local IDE extensions.'
+			'Became the universal foundational C/C++ inference engine powering local OpenAI-compatible HTTP daemons (such as Ollama and LM Studio) for air-gapped IDE agent loops with zero cloud RTT.'
 		],
 		technicalDeepDive:
-			'Programming models like CodeLlama and DeepSeek-Coder contain millions of zero or near-zero weight deltas. llama.cpp utilizes k-quants, which dynamically assign varying bit depths across layers: sensitive attention head projections receive 5 or 6 bits while feed-forward matrices use 4 bits. With zero-copy memory mapping (`mmap`), a 34B code model loads into system RAM in fractions of a second, and Apple Silicon unified memory delivers up to 400 GB/s bandwidth for continuous token generation without a dedicated GPU.',
+			'Programming models like CodeLlama and DeepSeek-Coder contain millions of zero or near-zero weight deltas. llama.cpp utilizes k-quants, which dynamically assign varying bit depths across layers: sensitive attention head projections receive 5 or 6 bits while feed-forward matrices use 4 bits. With zero-copy memory mapping (`mmap`), standardized GGUF weights load in fractions of a second, and localhost inference daemons expose OpenAI-compatible REST endpoints directly to coding agents without API latency or data egress.',
 		interactiveToolId: 'precision',
 		metrics: [
 			{ label: 'Memory Reduction', value: '-75%', delta: 'FP16 to 4-bit GGUF' },
 			{ label: 'Loading Latency', value: 'Instant', delta: 'via zero-copy mmap' }
+		]
+	},
+	{
+		id: 'gqa-2023',
+		year: 2023,
+		period: 'May 2023',
+		title: 'Grouped-Query Attention (GQA)',
+		subtitle:
+			'Bridging Multi-Head quality and Multi-Query decoding speed by partitioning queries into KV head groups',
+		category: 'architecture',
+		authors: 'Ainslie, Lee-Thorp, de Jong, Zemlyanskiy, Lebrón & Sanghai (Google Research)',
+		paperTitle:
+			'GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints',
+		paperRef: 'arXiv:2305.13245',
+		tags: ['GQA', 'KV-Cache', 'Head Grouping', 'Uptraining', 'Memory Bandwidth'],
+		summary:
+			'While Multi-Query Attention (MQA, 2019) slashed KV-cache memory to a single head, collapsing all KV capacity occasionally degraded reasoning accuracy on large models. Grouped-Query Attention divides Q heads into G groups (typically 4–8), sharing one K/V head per group to match MHA accuracy at near-MQA decode throughput.',
+		equations: [
+			{
+				label: 'Grouped-Query Head Partitioning',
+				latex:
+					'\\text{head}_{i} = \\text{Attention}\\!\\left(Q_i,\\; K_{\\lfloor i / r \\rfloor},\\; V_{\\lfloor i / r \\rfloor}\\right), \\quad r = \\frac{n_q}{n_{kv}}',
+				displayMode: true,
+				terms: [
+					{
+						symbol: 'n_{kv}',
+						name: 'Key-Value Head Groups',
+						explanation:
+							'Intermediate KV head count (1 < n_{kv} < n_q) balancing representational diversity against memory bandwidth.'
+					},
+					{
+						symbol: 'r = n_q / n_{kv}',
+						name: 'Query Group Ratio',
+						explanation:
+							'Number of Query heads sharing each Key-Value cache slice, cutting KV memory by factor r (e.g. 4x–8x).'
+					}
+				]
+			}
+		],
+		architecturalShift: {
+			from: 'Choosing between bloated MHA memory footprints or quality-degrading single-head MQA',
+			to: 'Tunable group-shared Key-Value projections (and mean-pooled checkpoint uptraining)',
+			mechanism:
+				'Mapping contiguous subsets of query heads onto shared KV heads and mean-pooling MHA checkpoints to uptrain GQA in 5% of original compute.'
+		},
+		impactOnCodingAgents: [
+			'Became the default attention layout across nearly all 2023–2025 dense and sparse coding models.',
+			'Enabled 4x–8x larger repository context windows and parallel batch sizes per GPU before MLA and hybrid recurrences arrived.'
+		],
+		technicalDeepDive:
+			'Ainslie et al. demonstrated both a clean mathematical generalization between MHA (G = n_q) and MQA (G = 1) and a practical recipe to convert existing MHA checkpoints by mean-pooling K/V projection heads, making GQA an overnight industry standard.',
+		interactiveToolId: 'mla',
+		metrics: [
+			{ label: 'KV Cache Compression', value: '4x–8x', delta: 'with MHA-level accuracy' },
+			{ label: 'Uptrain Compute Cost', value: '~5%', delta: 'of original pretraining' }
 		]
 	},
 	{
@@ -783,80 +1073,65 @@ export const TIMELINE_MILESTONES: Milestone[] = [
 		]
 	},
 	{
-		id: 'ollama-lmstudio-2023',
+		id: 'pagedattention-2023',
 		year: 2023,
-		period: 'Aug 2023',
-		title: 'Local Agent Tooling: Ollama, LM Studio & Air-Gapped Coding Daemons',
+		period: 'Sep 2023',
+		title: 'PagedAttention & Virtualized KV-Cache Serving',
 		subtitle:
-			'Containerizing local models with Modelfiles, OpenAI-compatible local APIs, and zero-cost private agentic loops',
-		category: 'agent-loop',
-		authors: 'Jeffrey Morgan (Ollama), LM Studio Team & Local Agent Ecosystem',
-		paperTitle: 'Ollama & LM Studio: Standardizing Local LLM Infrastructure for Developer Tooling',
-		paperRef: 'Ollama Open Source / LM Studio Runtime',
+			'Eliminating GPU KV-cache fragmentation and unlocking prefix sharing via OS-style virtual memory paging',
+		category: 'hardware',
+		authors:
+			'Kwon, Li, Zhuang, Sheng, Zheng, Yu, Gonzalez, Zhang & Stoica (UC Berkeley / vLLM, SOSP 2023)',
+		paperTitle: 'Efficient Memory Management for Large Language Model Serving with PagedAttention',
+		paperRef: 'arXiv:2309.06180',
 		tags: [
-			'Ollama',
-			'LM Studio',
-			'Modelfile',
-			'Localhost API',
-			'Air-Gapped Agents',
-			'Zero Egress',
-			'Continue.dev / Aider'
+			'PagedAttention',
+			'vLLM',
+			'Continuous Batching',
+			'KV-Cache Paging',
+			'Copy-on-Write',
+			'Prefix Sharing'
 		],
 		summary:
-			'While llama.cpp provided the raw C++ engine, integrating local models into developer IDEs was hindered by complex CLI flags and process management. Ollama packaged models into Docker-style "Modelfiles" with an automated background daemon and an OpenAI-compatible HTTP server (localhost:11434), while LM Studio provided an intuitive graphical workbench with GPU VRAM layer offload controls (localhost:1234). This created the connective tissue that allowed autonomous coding tools (Aider, Cline, Continue.dev, OpenHands) to drive local agentic loops at zero API cost.',
+			'Conventional serving engines pre-allocated contiguous VRAM buffers up to maximum sequence length per request, wasting 60%–80% of KV-cache memory to internal and external fragmentation. PagedAttention partitions KV tensors into fixed-size non-contiguous blocks indexed by a virtual block table, bringing OS memory paging and copy-on-write sharing to GPU attention kernels.',
 		equations: [
 			{
-				label: 'GPU Layer Offloading Memory Split',
+				label: 'Non-Contiguous Block-Table Attention Indexing',
 				latex:
-					'V_{\\text{VRAM}} \\ge \\frac{N_{\\text{offload}}}{N_{\\text{layers}}} V_{\\text{model}} + V_{\\text{KV}}',
+					'\\mathbf{a}_{ij} = \\frac{\\exp\\!\\left(q_i^T K_{B[j]}[r_j] / \\sqrt{d_k}\\right)}{\\sum_t \\exp\\!\\left(q_i^T K_{B[t]}[r_t] / \\sqrt{d_k}\\right)}, \\quad B[t] = \\text{BlockTable}[\\lfloor t / B_{\\text{size}} \\rfloor]',
 				displayMode: true,
 				terms: [
 					{
-						symbol: 'N_{\\text{gpu\\_layers}}',
-						name: 'Offloaded Transformer Layers',
+						symbol: 'B[t]',
+						name: 'Physical KV Block Pointer',
 						explanation:
-							'Number of layers shifted into fast GPU VRAM in LM Studio / Ollama to maximize token generation rate.'
+							'Maps logical sequence positions onto non-contiguous physical GPU VRAM pages of fixed token block size B_{size}.'
 					},
 					{
-						symbol: 'V_{\\text{KV\\_cache}}',
-						name: 'KV Cache VRAM Buffer',
+						symbol: '\\text{Copy-on-Write}',
+						name: 'Zero-Copy Shared Prefix Blocks',
 						explanation:
-							'Active context buffer reserved in VRAM to allow interactive code context processing without memory exhaustion.'
-					}
-				]
-			},
-			{
-				label: 'Local Agent Loop Network Elimination',
-				latex:
-					'\\text{Latency}_{\\text{step}} = \\frac{T_{\\text{prefill}}}{R_{\\text{prefill}}} + \\frac{T_{\\text{gen}}}{R_{\\text{decode}}} + \\tau_{\\text{IPC}} \\quad (\\tau_{\\text{net}} = 0)',
-				displayMode: true,
-				terms: [
-					{
-						symbol: '\\tau_{\\text{net}} = 0',
-						name: 'Zero Network Round-Trip Time',
-						explanation:
-							'Localhost loopback socket IPC eliminates TLS handshakes, cloud queue delays, and API rate limits, ensuring instant agent reactions.'
+							'Multiple beam-search branches, MCTS rollouts, and parallel agent threads share immutable repository prefix pages until diverging.'
 					}
 				]
 			}
 		],
 		architecturalShift: {
-			from: 'Manual CLI flag management, fragmented weight downloads, and brittle Python wrapper servers',
-			to: 'Unified local background daemons with automated GPU layer offloading, Modelfile versioning, and OpenAI-standard REST endpoints',
+			from: 'Contiguous worst-case VRAM pre-allocation wasting >60% of GPU memory and blocking parallel rollouts',
+			to: 'Dynamic non-contiguous virtual memory paging + iteration-level continuous batching',
 			mechanism:
-				'Automated hardware capability detection (Metal/CUDA/ROCm), dynamic VRAM budgeting, and standardized JSON streaming over localhost.'
+				'Decoupling logical token sequences from contiguous physical GPU DRAM via paged block tables and reference-counted copy-on-write KV blocks.'
 		},
 		impactOnCodingAgents: [
-			'Enabled coding tools (Aider, Continue, OpenHands) to run autonomous multi-turn bug-fixing cycles with zero API token bills.',
-			'Empowered financial, healthcare, and enterprise software engineering teams to deploy autonomous coding agents on internal air-gapped codebases.',
-			'Allowed seamless hot-swapping between lightweight 7B syntax completion models and deep 32B/70B reasoning models depending on agent task complexity.'
+			'Increased concurrent serving throughput by 2x–4x (and up to 24x under beam/branching search) without changing model weights.',
+			'Made multi-branch tree search (MCTS) and shared system-prompt repository caching practically free in VRAM via Copy-on-Write prefix blocks.'
 		],
 		technicalDeepDive:
-			'Autonomous software engineering tools rely on continuous loops: editing lines, running test suites, parsing errors, and re-prompting the model. Running this against cloud APIs can incur hundreds of dollars per complex task and sends proprietary source code over public networks. Ollama and LM Studio standardized the local endpoint: developers type `ollama run qwen2.5-coder` or open LM Studio, and IDE plugins immediately bind to `http://localhost:11434/v1` or `http://localhost:1234/v1`, executing full multi-turn coding agent trajectories with zero marginal cost.',
-		interactiveToolId: 'react',
+			'Autonomous coding agents constantly branch: evaluating 8–16 candidate edits from the same 50k-token repository prompt or interleaving short tool calls with long compiler logs. PagedAttention allocates physical KV pages strictly on demand as tokens arrive and deduplicates shared prefixes across concurrent requests, laying the runtime foundation for high-concurrency agent infrastructure.',
+		interactiveToolId: 'flash',
 		metrics: [
-			{ label: 'Token API Bill', value: '$0.00 / mo', delta: '100% Free Local' },
-			{ label: 'Localhost RTT', value: '<1 ms', delta: 'Zero cloud latency' }
+			{ label: 'KV Memory Waste', value: '<4%', delta: 'down from 60%–80%' },
+			{ label: 'Serving Throughput', value: '2x–4x+', delta: 'zero-accuracy-loss paging' }
 		]
 	},
 	{
@@ -909,56 +1184,6 @@ export const TIMELINE_MILESTONES: Milestone[] = [
 		metrics: [
 			{ label: 'Token Consumption per Edit', value: '-85%', delta: 'surgical patches' },
 			{ label: 'Patch Application Success', value: '>92%', delta: 'up from 45%' }
-		]
-	},
-	{
-		id: 'fp8-tensorrt-2024',
-		year: 2024,
-		period: 'Early 2024',
-		title: 'FP8 Precision & Low-Latency Serving Engines (TensorRT-LLM)',
-		subtitle: 'In-flight continuous batching, paged KV caching, and kernel fusion',
-		category: 'hardware',
-		authors: 'NVIDIA (Hopper Architecture / TensorRT-LLM)',
-		tags: ['FP8', 'E4M3', 'E5M2', 'TensorRT-LLM', 'In-Flight Batching', 'Paged Attention'],
-		summary:
-			'Hopper H100 hardware introduced native FP8 Tensor Cores. TensorRT-LLM combined FP8 quantization with in-flight continuous batching and virtual-memory style paged KV caches to maximize serving density.',
-		equations: [
-			{
-				label: 'Dual FP8 Numerical Precision Formats',
-				latex:
-					'x_{\\text{FP8}} = (-1)^s \\cdot 2^{e - \\text{bias}} \\cdot \\left(1 + \\frac{m}{2^M}\\right)',
-				displayMode: true,
-				terms: [
-					{
-						symbol: 'E4M3',
-						name: '4 Exponent, 3 Mantissa',
-						explanation:
-							'Offers optimal signal-to-noise ratio for inference weight quantization without perplexity drop.'
-					},
-					{
-						symbol: 'E5M2',
-						name: '5 Exponent, 2 Mantissa',
-						explanation: 'Matches FP16 dynamic range to prevent gradient vanishing in fine-tuning.'
-					}
-				]
-			}
-		],
-		architecturalShift: {
-			from: 'Static batching and 16-bit weight storage requiring multi-GPU node clusters for 70B models',
-			to: 'Single-GPU 8-bit serving with dynamic token-level continuous batching and zero-fragmentation paged memory',
-			mechanism:
-				'Quantizing weights to 1 byte per parameter while managing KV cache blocks like operating system memory pages.'
-		},
-		impactOnCodingAgents: [
-			'Cut the GPU infrastructure cost of running iterative agent loops by 50% to 75%.',
-			'Enabled sub-second Time to First Token (TTFT) even when loading massive multi-file context prompts.'
-		],
-		technicalDeepDive:
-			'Coding agents make unpredictable requests: one turn reads a 50k token log, while the next generates a 10 token bash command. In-flight continuous batching interleaves prefill and decode phases dynamically without stalling the pipeline.',
-		interactiveToolId: 'precision',
-		metrics: [
-			{ label: 'Param Memory Footprint', value: '1 Byte / Param', delta: 'half of BF16' },
-			{ label: 'Throughput', value: '2.5x higher', delta: 'on H100 clusters' }
 		]
 	},
 	{
@@ -1165,90 +1390,6 @@ export const TIMELINE_MILESTONES: Milestone[] = [
 		]
 	},
 	{
-		id: 'neuro-attention-2024',
-		year: 2024,
-		period: 'Oct 2024',
-		title: 'Cognitive Neuropsychology of Attention & Pharmacodynamics',
-		subtitle:
-			'Prefrontal catecholamines (DA, NE, ACh), ADHD pharmacology (Elvanse, Ritalin), and transcending inattention in autonomous agents',
-		category: 'architecture',
-		authors: 'Arnsten, Posner, Barkley & Modern AI Neuro-Homology',
-		paperTitle:
-			'Neuromodulation of Prefrontal Cortical Circuits & Mathematical Homology to Transformer Attention',
-		paperRef: 'Nature Rev Neurosci / Neuropsychopharmacology',
-		tags: [
-			'Prefrontal Cortex',
-			'ADHD & Inattention',
-			'Dopamine & Norepinephrine',
-			'Elvanse & Ritalin',
-			'Arnsten Inverted-U',
-			'Softmax Temperature',
-			'Signal-to-Noise Ratio'
-		],
-		summary:
-			'Biological working memory and artificial transformers share a profound mathematical homology. In the prefrontal cortex (PFC), dopamine (D1) and norepinephrine (alpha-2A) gate signal-to-noise ratio: deficient catecholamine tone (ADHD) leads to attentional drift, distractor intrusion, and impulsivity, exactly paralleling high softmax entropy (tau -> infinity) and context collapse in LLM agents. ADHD therapeutics (Lisdexamfetamine/Elvanse, Methylphenidate/Ritalin) optimize PFC gain, mirroring FlashAttention SRAM tiling and KV-cache persistence in silicon.',
-		equations: [
-			{
-				label: 'Prefrontal Signal-to-Noise Ratio & Softmax Homology',
-				latex:
-					'\\begin{aligned} \\text{SNR}_{\\text{PFC}} &= \\frac{\\mu_{\\text{signal}}(D_1, \\alpha_{2A})}{\\sigma_{\\text{noise}}^2} \\\\[4pt] P_{ij} &= \\text{softmax}\\left(\\frac{Q_i K_j^T}{\\tau \\sqrt{d_k}}\\right) \\end{aligned}',
-				displayMode: true,
-				terms: [
-					{
-						symbol: 'D_1, \\alpha_{2A}',
-						name: 'Catecholamine Receptors',
-						explanation:
-							'D1 dopaminergic receptors sculpt lateral inhibition, while alpha-2A noradrenergic receptors enhance recurrent network synaptic connectivity.'
-					},
-					{
-						symbol: '\\tau \\sqrt{d_k}',
-						name: 'Softmax Temperature & Dimension Scale',
-						explanation:
-							'Controls probability distribution entropy: high values scatter attention uniformly across distractors; optimal values isolate salient tokens.'
-					}
-				]
-			},
-			{
-				label: 'Pharmacodynamics of Psychostimulant Catecholamine Modulation',
-				latex:
-					'\\frac{d[\\text{DA}]_{\\text{syn}}}{dt} = k_{\\text{release}} + J_{\\text{efflux}}(\\text{TAAR1}) - \\frac{V_{\\max} [\\text{DA}]_{\\text{syn}}}{K_m (1 + [\\text{MPH}]/K_i) + [\\text{DA}]_{\\text{syn}}}',
-				displayMode: true,
-				terms: [
-					{
-						symbol: 'J_{\\text{efflux}}(\\text{TAAR1})',
-						name: 'D-Amphetamine / Elvanse Carrier Efflux',
-						explanation:
-							'Phosphorylation of dopamine transporters via intracellular TAAR1 triggers reverse transport, sustaining elevated tonic DA pools.'
-					},
-					{
-						symbol: '[\\text{MPH}] / K_i',
-						name: 'Methylphenidate (Ritalin) Blockade',
-						explanation:
-							'Competitive reuptake inhibition preventing clearance of catecholamines from prefrontal microcircuits, identical to KV-cache preservation.'
-					}
-				]
-			}
-		],
-		architecturalShift: {
-			from: 'Treating attention purely as heuristic matrix multiplication without biological grounding in working memory limits, noise gating, or impulse control',
-			to: 'Unified bi-directional homology between PFC catecholaminergic gain control (Arnsten inverted-U) and artificial attention temperature/caching',
-			mechanism:
-				'Dopaminergic D1 tuning and alpha-2A noradrenergic signaling enhance target salience while dampening distractor noise, directly analogous to softmax variance scaling and KV-cache retention.'
-		},
-		impactOnCodingAgents: [
-			'Explains and mitigates agentic "attention drift" and tool thrashing where long conversational histories dilute salient repository context.',
-			'Inspires KV-cache persistent retention policies and prefix sharing, analogous to pharmacologically stabilized prefrontal synaptic persistence.',
-			'Informs test-time search exploration vs exploitation boundaries: matching catecholaminergic optimal gain with dynamic inference temperature scheduling.'
-		],
-		technicalDeepDive:
-			'In human neuropsychology, attention is not a monolithic switch but a fragile dynamic equilibrium governed by the prefrontal cortex (PFC). Under low catecholamine conditions (such as in ADHD), insufficient alpha-2A noradrenergic stimulation fails to filter environmental noise, and weak D1 dopaminergic stimulation fails to amplify task-relevant signals, resulting in distractibility, hyper-reactivity, and working memory decay. Psychostimulants such as Lisdexamfetamine (Elvanse) and Methylphenidate (Ritalin) elevate synaptic DA and NE by blocking reuptake (DAT/NET) and triggering vesicular efflux (VMAT2/TAAR1), shifting PFC networks into the peak of Arnsten’s Inverted-U curve. In transformer architectures, an exact mathematical mirror exists: if the dot products are unscaled or the temperature tau is uncalibrated, attention distributions either saturate into degenerate delta distributions or dissolve into uniform noise (high entropy), causing agentic tool hallucination and codebase inattentiveness.',
-		interactiveToolId: 'neuro',
-		metrics: [
-			{ label: 'Prefrontal SNR', value: '+14.8 dB', delta: 'Arnsten Inverted-U Peak' },
-			{ label: 'Distractor Suppression', value: '94.2%', delta: '-68% agentic tool thrashing' }
-		]
-	},
-	{
 		id: 'blackwell-architecture-2024',
 		year: 2024,
 		period: 'Late 2024',
@@ -1404,7 +1545,7 @@ export const TIMELINE_MILESTONES: Milestone[] = [
 		interactiveToolId: 'grpo',
 		metrics: [
 			{ label: 'Critic VRAM Overhead', value: '0 GB', delta: '-50% training GPU memory' },
-			{ label: 'SWE-bench Verification', value: 'Surged', delta: 'powers DeepSeek-R1' }
+			{ label: 'SWE-bench Verification', value: 'Surged', delta: 'powers execution RL' }
 		]
 	},
 	{
@@ -1490,6 +1631,80 @@ export const TIMELINE_MILESTONES: Milestone[] = [
 		]
 	},
 	{
+		id: 'native-sparse-attention-2025',
+		year: 2025,
+		period: 'Feb 2025',
+		title: 'Hardware-Aligned Native Sparse Attention & Dynamic Token Indexing',
+		subtitle:
+			'Replacing O(N^2) dense attention with end-to-end trainable block compression, top-k selection, and FP8 lightning indexers',
+		category: 'architecture',
+		authors: 'DeepSeek-AI, Peking University & University of Washington',
+		paperTitle: 'Native Sparse Attention: Hardware-Aligned and Natively Trainable Sparse Attention',
+		paperRef: 'arXiv:2502.11089 · arXiv:2512.02556',
+		tags: [
+			'Native Sparse Attention',
+			'Block Selection',
+			'Lightning Indexer',
+			'Sub-Quadratic Attention',
+			'GQA Hardware Alignment'
+		],
+		summary:
+			'Heuristic post-hoc token eviction fails during pre-training and causes irregular GPU memory access that negates theoretical FLOP savings. Hardware-aligned Native Sparse Attention (NSA) and dynamic sparse indexers fuse coarse block compression, top-k block selection, and sliding windows into contiguous Tensor Core tiles trainable from day one.',
+		equations: [
+			{
+				label: 'Three-Branch Gated Native Sparse Attention',
+				latex:
+					'o_t^* = \\sum_{c \\in \\{\\text{cmp},\\, \\text{slc},\\, \\text{win}\\}} g_t^c \\cdot \\text{Attn}\\!\\left(q_t, \\tilde{K}_t^c, \\tilde{V}_t^c\\right)',
+				displayMode: true,
+				terms: [
+					{
+						symbol: '\\text{cmp},\\, \\text{slc},\\, \\text{win}',
+						name: 'Compression, Selection & Window Branches',
+						explanation:
+							'Combines coarse global block summaries (cmp), fine-grained top-k selected blocks (slc), and recent local window tokens (win).'
+					},
+					{
+						symbol: 'g_t^c \\in [0, 1]',
+						name: 'Learned Branch Gate',
+						explanation:
+							'Query-conditioned sigmoid gate weighting global summary vs. exact sparse symbol lookup vs. local syntax.'
+					}
+				]
+			},
+			{
+				label: 'FP8 Dynamic Sparse Lightning Indexer',
+				latex:
+					'I_{t,s} = \\sum_{j} w_{t,j} \\cdot \\text{ReLU}\\!\\left(q_{t,j}^I \\cdot k_s^I\\right)',
+				displayMode: true,
+				terms: [
+					{
+						symbol: 'I_{t,s}',
+						name: 'Token Relevance Index Score',
+						explanation:
+							'Ultra-low-cost FP8 query-history score selecting only the top-k most relevant historical KV blocks for exact attention.'
+					}
+				]
+			}
+		],
+		architecturalShift: {
+			from: 'Dense O(N^2) attention over every token or irregular post-training KV pruning that stalls Tensor Cores',
+			to: 'Contiguous GQA-grouped block sparsity and FP8 lightning indexers natively trained end-to-end',
+			mechanism:
+				'Grouping query heads sharing the same KV blocks to maximize Tensor Core arithmetic intensity across coarse, selected, and local branches.'
+		},
+		impactOnCodingAgents: [
+			'Drastically lowers forward, backward, and decode latency at 64k–128k+ repository lengths without losing exact symbol lookup precision.',
+			'Allows models to attend selectively to relevant cross-file definitions while skipping unrelated boilerplate files in O(N) block-sparse time.'
+		],
+		technicalDeepDive:
+			'Sparse attention historically failed in practice because scattered non-contiguous token reads destroyed GPU SRAM coalescing. NSA aligns block selection with hardware GQA head groups so every Tensor Core MMA load fetches contiguous memory tiles, later extended with lightweight ReLU-based FP8 lightning indexers for dynamic fine-grained token selection.',
+		interactiveToolId: 'attention',
+		metrics: [
+			{ label: 'Long-Context Speedup', value: 'Up to 9x–11x', delta: 'at 64k decode/bwd' },
+			{ label: 'Pre-Train Native', value: 'End-to-End', delta: 'zero post-hoc degradation' }
+		]
+	},
+	{
 		id: 'rdna4-matrix-2025',
 		year: 2025,
 		period: 'Early 2025',
@@ -1569,7 +1784,67 @@ export const TIMELINE_MILESTONES: Milestone[] = [
 		interactiveToolId: 'precision',
 		metrics: [
 			{ label: 'WMMA AI Throughput', value: '2x vs RDNA 3', delta: 'Native FP8 & INT4' },
-			{ label: 'Local Agent Speed', value: '>100 tps', delta: 'On-device Qwen 7B' }
+			{ label: 'Local Agent Speed', value: '>100 tps', delta: 'On-device quantized' }
+		]
+	},
+	{
+		id: 'agentic-sandbox-rl-2025',
+		year: 2025,
+		period: 'Feb–Dec 2025',
+		title: 'Multi-Turn Execution-Grounded & Self-Play Sandbox RL',
+		subtitle:
+			'Scaling verifiable reinforcement learning from single-turn prompts to stateful repository trajectories and self-play bug repair',
+		category: 'training',
+		authors: 'Wei et al., Gehring et al., Golubev et al.',
+		paperTitle:
+			'SWE-RL & Self-Play Software Engineering Reinforcement Learning in Stateful Sandboxes',
+		tags: [
+			'Multi-Turn RL',
+			'Self-Play Bug Synthesis',
+			'Execution Feedback',
+			'Stateful Sandboxes',
+			'Verifiable Rewards'
+		],
+		summary:
+			'Single-turn math and code synthesis rewards do not capture multi-file navigation, failing test diagnosis, or iterative patch revision. Execution-grounded multi-turn RL trains policies directly inside containerized repositories using compiler exit codes, diff similarity, and self-play bug synthesis as deterministic reward signals.',
+		equations: [
+			{
+				label: 'Stateful Multi-Turn Trajectory Verifier Reward',
+				latex:
+					'R(\\tau) = \\mathbb{I}\\!\\left[\\text{Tests}_{\\text{fail}\\to\\text{pass}}(\\tau) \\land \\text{Tests}_{\\text{pass}\\to\\text{pass}}(\\tau)\\right]',
+				displayMode: true,
+				terms: [
+					{
+						symbol: '\\tau = (s_0, a_0, o_0, \\dots, s_T)',
+						name: 'Agent-Sandbox Trajectory',
+						explanation:
+							'Multi-turn sequence of bash searches, AST inspections, patch edits, and test suite executions.'
+					},
+					{
+						symbol: '\\text{Tests}_{\\text{pass}\\to\\text{pass}}',
+						name: 'Zero-Regression Invariant',
+						explanation:
+							'Ensures the proposed patch resolves the target bug without breaking any existing repository test.'
+					}
+				]
+			}
+		],
+		architecturalShift: {
+			from: 'Imitation SFT on static human-written diffs or single-turn code completion RL',
+			to: 'Multi-turn closed-loop RL inside ephemeral containerized repositories with self-play task generation',
+			mechanism:
+				'Policy optimization over multi-step tool trajectories grounded directly by compiler diagnostics, git diffs, and automated test-suite self-play.'
+		},
+		impactOnCodingAgents: [
+			'Teaches agents when to inspect stack traces, revert bad hypotheses, and minimize patch blast radius across multi-file diffs.',
+			'Self-play bug injection and test-amplification loops remove dependence on scarce human-curated issue datasets.'
+		],
+		technicalDeepDive:
+			'Training coding agents solely on golden patches causes catastrophic error compounding when an agent encounters unexpected compiler errors mid-trajectory. Multi-turn RL rolls out thousands of concurrent stateful environments, rewarding policies that systematically localize faults, verify hypotheses against unit tests, and recover cleanly from failed edits.',
+		interactiveToolId: 'grpo',
+		metrics: [
+			{ label: 'Training Horizon', value: 'Multi-Turn', delta: 'stateful tool feedback' },
+			{ label: 'Data Bottleneck', value: 'Self-Play', delta: 'synthetic bug-fix pairs' }
 		]
 	},
 	{
@@ -1653,6 +1928,202 @@ export const TIMELINE_MILESTONES: Milestone[] = [
 			{ label: 'Context Retrieval Precision', value: '>94%', delta: 'via Call-Graph PageRank' },
 			{ label: 'Hardware Footprint', value: '4x density', delta: 'NVFP4 on Blackwell' }
 		]
+	},
+	{
+		id: 'flashattention4-2026',
+		year: 2026,
+		period: 'Mar 2026',
+		title: 'FlashAttention-4: Asymmetric Hardware Scaling & TMEM Pipelining',
+		subtitle:
+			'Co-designing async Tensor Memory (tcgen05), software-emulated exponentials, and CuTe-DSL kernels for asymmetric Blackwell silicon',
+		category: 'hardware',
+		authors: 'Zadouri, Hoehnerbach, Shah, Thakkar, Tri Dao et al.',
+		paperTitle:
+			'FlashAttention-4: Algorithm and Kernel Pipelining Co-Design for Asymmetric Hardware Scaling',
+		paperRef: 'arXiv:2603.05451',
+		tags: [
+			'FlashAttention-4',
+			'Blackwell tcgen05',
+			'Tensor Memory (TMEM)',
+			'CuTe-DSL',
+			'Software Exp2 Emulation',
+			'Asymmetric Scaling'
+		],
+		summary:
+			'On Blackwell-class silicon, Tensor Core MMA throughput scaled far faster than Shared Memory (SMEM) bandwidth and Special Function Units (MUFU/exponentials), creating an asymmetric bottleneck where softmax math stalled matrix units. FlashAttention-4 redesigns the online softmax pipeline around dedicated Tensor Memory (TMEM), software-emulated exponentials, and conditional rescaling.',
+		equations: [
+			{
+				label: 'Asymmetric Tensor-vs-Exponential Pipeline Constraint',
+				latex:
+					'T_{\\text{MMA}}^{\\text{tcgen05}} < T_{\\text{exp}}^{\\text{SFU}} \\implies \\text{Offload } \\exp_2(x) \\text{ to FP32 ALU + Conditional Rescale}',
+				displayMode: true,
+				terms: [
+					{
+						symbol: '\\text{TMEM}',
+						name: 'Dedicated Tensor Memory',
+						explanation:
+							'256 KB per SM accumulator memory on Blackwell decoupled from registers, keeping asynchronous tcgen05 MMA outputs off the register file.'
+					},
+					{
+						symbol: '\\exp_2(x)',
+						name: 'Polynomial FMA Emulation',
+						explanation:
+							'Executes fast polynomial exp2 approximations on standard FP32 vector ALUs in parallel with hardware SFUs to hide softmax latency.'
+					}
+				]
+			}
+		],
+		architecturalShift: {
+			from: 'Hopper WGMMA register-resident kernels bottlenecked by SMEM traffic and hardware exponential units',
+			to: 'Fully asynchronous tcgen05 Tensor Memory (TMEM) pipelines with conditional softmax rescaling and Python CuTe-DSL compilation',
+			mechanism:
+				'2-CTA warp-pair MMA pipelining, software-emulated exponentials overlapping MMA tiles, and skipping redundant output rescaling when row maxima stabilize.'
+		},
+		impactOnCodingAgents: [
+			'Removes the hardware softmax ceiling on next-gen silicon, sustaining peak Tensor Core utilization for 100k–1M token repository prefills.',
+			'CuTe-DSL Python authoring cuts kernel compile times by 20x–30x while supporting MXFP8 and NVFP4 microscaled attention.'
+		],
+		technicalDeepDive:
+			'In FlashAttention-3 (Hopper), GEMM and softmax achieved balanced overlap. As Tensor Core FLOPs surged on Blackwell without matching SFU or SMEM scaling, exponential evaluation became the critical bottleneck. FlashAttention-4 stores intermediate scores in TMEM, emulates exp2 via FP32 FMA polynomials, skips output rescaling when block maxima stay within threshold, and enables zero-stall ping-pong execution.',
+		interactiveToolId: 'flash',
+		metrics: [
+			{ label: 'Kernel Compile Speed', value: '20x–30x faster', delta: 'via Python CuTe-DSL' },
+			{ label: 'Precision Support', value: 'BF16 / FP8 / FP4', delta: 'native tcgen05 TMEM' }
+		]
+	},
+	{
+		id: 'hybrid-linear-kv-sharing-2026',
+		year: 2026,
+		period: '2026',
+		title: 'Hybrid Linear-Recurrent Attention, Cross-Layer KV Sharing & p-RoPE',
+		subtitle:
+			'Interleaving O(1)-state Gated DeltaNet / SSM layers with sparse global attention, cross-layer KV tensor reuse, and Proportional RoPE',
+		category: 'architecture',
+		authors: 'NVIDIA Systems, Alibaba Qwen Architecture & Google DeepMind Research',
+		paperTitle:
+			'Gated Delta Networks, Layer-Wise Hybrid Attention & Cross-Layer KV Cache Compression',
+		paperRef: 'arXiv:2412.06464 · arXiv:2501.15383 · arXiv:2605.22791',
+		tags: [
+			'Gated DeltaNet',
+			'Hybrid Linear Attention',
+			'Cross-Layer KV Sharing',
+			'Proportional RoPE',
+			'O(1) State Memory'
+		],
+		summary:
+			'Even compressed KV caches grow linearly with sequence length when every layer stores full attention state. Modern 2026 sequence architectures eliminate uniform layer stacks via two orthogonal advances: (1) interleaving O(1)-memory Gated DeltaNet or Mamba-2 recurrent layers (e.g. 3:1 ratios) with periodic global/sparse attention, and (2) cross-layer KV sharing with Proportional RoPE (p-RoPE).',
+		equations: [
+			{
+				label: 'Gated DeltaNet Surgical State Update',
+				latex: 'S_t = \\alpha_t \\left(I - \\beta_t k_t k_t^T\\right) S_{t-1} + \\beta_t v_t k_t^T',
+				displayMode: true,
+				terms: [
+					{
+						symbol: 'S_t \\in \\mathbb{R}^{d_v \\times d_k}',
+						name: 'Constant-Size Recurrent Matrix',
+						explanation:
+							'Fixed O(1)-memory associative state replacing growing per-token KV caches across 75% of network layers.'
+					},
+					{
+						symbol: '\\alpha_t,\\, \\beta_t \\in (0, 1)',
+						name: 'Decay & Delta Update Gates',
+						explanation:
+							'Combines Mamba-style global decay (\\alpha_t) with surgical Householder erasure along k_t (I - \\beta_t k_t k_t^T) before writing v_t.'
+					}
+				]
+			},
+			{
+				label: 'Hybrid Layer-Wise KV Memory Reduction',
+				latex:
+					'M_{\\text{KV,Hybrid}} = \\frac{L_{\\text{global}} \\cdot (1 - \\rho_{\\text{share}})}{L_{\\text{total}}} \\cdot M_{\\text{KV,Full}}',
+				displayMode: true,
+				terms: [
+					{
+						symbol: '\\rho_{\\text{share}}',
+						name: 'Cross-Layer KV Reuse Fraction',
+						explanation:
+							'Decoder layers borrow Key-Value projections from earlier source layers or reuse Keys as Values in global layers, cutting KV footprint by ~40%+.'
+					}
+				]
+			}
+		],
+		architecturalShift: {
+			from: 'Homogeneous layer stacks running O(N) growing KV caches and O(N^2) attention at every transformer block',
+			to: 'Heterogeneous stacks blending O(1)-state Gated DeltaNet / SSM layers, local sliding windows, shared-KV global layers, and p-RoPE',
+			mechanism:
+				'Assigning local/incremental memory to constant-size delta-rule recurrences and sliding windows while reserving periodic global layers for exact cross-file retrieval.'
+		},
+		impactOnCodingAgents: [
+			'Sustains 256k to 1M+ token codebase sessions on workstation and edge hardware by capping KV-cache growth across the majority of layers.',
+			'Preserves exact multi-file retrieval via periodic global attention layers without sacrificing O(1) recurrent throughput on long execution logs.'
+		],
+		technicalDeepDive:
+			'Uniform Transformer stacks overpay for short-range syntactic tracking at every depth. By combining 3:1 Gated DeltaNet / Mamba-2 blocks (which surgically overwrite stale state keys via the delta rule) with periodic shared-KV global attention and Proportional RoPE, 2026 architectures achieve sub-linear memory scaling with near-lossless needle recall.',
+		interactiveToolId: 'mla',
+		metrics: [
+			{ label: 'Recurrent Layer Memory', value: 'O(1) State', delta: '75% of layers KV-free' },
+			{ label: 'Global KV Sharing', value: '-37% to -90%', delta: 'cross-layer + hybrid reuse' }
+		]
+	},
+	{
+		id: 'non-autoregressive-decisions-2026',
+		year: 2026,
+		period: 'Sep 2026',
+		title: 'Non-Autoregressive Typed Decision Encoders & System-1 Routing',
+		subtitle:
+			'Single-pass bidirectional discriminative encoders outputting calibrated probabilities for zero-parse agent control flow',
+		category: 'agent-loop',
+		authors: 'TypeSafe AI Research, Convai Innovations & Systems Alliances',
+		paperTitle: 'Non-Autoregressive Typed Decision Architectures & Dual-System Agent Orchestration',
+		tags: [
+			'Non-Autoregressive',
+			'Typed Decisions',
+			'Discriminative Encoders',
+			'System-1 vs System-2',
+			'Calibrated Probabilities',
+			'Zero-Parse Routing'
+		],
+		summary:
+			'Forcing autoregressive LLMs to emit JSON enums, boolean guardrails, or routing verdicts wastes sequential decode cycles and requires brittle text parsing. Late 2026 formalized non-autoregressive typed decision encoders: bidirectional transformer heads that evaluate unstructured state against a typed choice schema in a single parallel forward pass with calibrated probabilities.',
+		equations: [
+			{
+				label: 'Single-Pass Typed Decision Probability',
+				latex:
+					'P(c_k \\mid x, \\mathcal{C}) = \\frac{\\exp\\!\\left(\\text{score}_\\theta(x, c_k) / \\tau\\right)}{\\sum_{j=1}^{|\\mathcal{C}|} \\exp\\!\\left(\\text{score}_\\theta(x, c_j) / \\tau\\right)}, \\quad T_{\\text{decode}} = O(1)',
+				displayMode: true,
+				terms: [
+					{
+						symbol: '\\mathcal{C} = \\{c_1, \\dots, c_K\\}',
+						name: 'Typed Decision Schema',
+						explanation:
+							'Finite developer-defined enums, ordinal scores, or boolean predicates evaluated simultaneously without token generation.'
+					},
+					{
+						symbol: '\\tau',
+						name: 'Calibration Temperature',
+						explanation:
+							'Post-hoc temperature scaling ensuring returned confidence scores map cleanly to empirical accuracy thresholds for escalation.'
+					}
+				]
+			}
+		],
+		architecturalShift: {
+			from: 'Sequential autoregressive JSON decoding and regex/grammar constraints for control-flow routing and classification',
+			to: 'Dual-system decoupling: sub-20ms single-pass discriminative encoders (System-1) gating slow generative reasoning models (System-2)',
+			mechanism:
+				'Bidirectional encoder representation scoring over typed candidate sets in one parallel forward pass, returning calibrated probabilities without KV-cache decode loops.'
+		},
+		impactOnCodingAgents: [
+			'Cuts latency and cost of repetitive agent loop gates (tool routing, linter triage, security guardrails, escalation triggers) by 10x–50x.',
+			'Provides mathematically calibrated confidence scores so agents trigger expensive System-2 MCTS search only when System-1 uncertainty exceeds threshold.'
+		],
+		technicalDeepDive:
+			'In parallel with non-autoregressive code diffusion models (which denoise whole code blocks at >700 tok/s), discriminative typed decision models reclaim bidirectional encoder efficiency for software control flow. Compact 400M-parameter encoders run locally on CPUs or edge GPUs in tens of milliseconds, eliminating autoregressive token overhead from deterministic routing paths.',
+		interactiveToolId: 'react',
+		metrics: [
+			{ label: 'Decision Decode Steps', value: '1 Forward Pass', delta: 'down from O(L) tokens' },
+			{ label: 'Edge Routing Latency', value: '10–30 ms', delta: 'calibrated confidence' }
+		]
 	}
 ];
 
@@ -1662,7 +2133,8 @@ export function getAttentionHighlight(
 	if (
 		milestone.id === 'flashattention-2022' ||
 		milestone.id === 'flashattention2-2023' ||
-		milestone.id === 'flashattention3-2024'
+		milestone.id === 'flashattention3-2024' ||
+		milestone.id === 'flashattention4-2026'
 	) {
 		return 'flash-attention';
 	}
@@ -1670,7 +2142,8 @@ export function getAttentionHighlight(
 		milestone.id === 'transformer-2017' ||
 		milestone.id === 'rope-2021' ||
 		milestone.id === 'mla-2024' ||
-		milestone.id === 'neuro-attention-2024'
+		milestone.id === 'native-sparse-attention-2025' ||
+		milestone.id === 'hybrid-linear-kv-sharing-2026'
 	) {
 		return 'attention-core';
 	}
