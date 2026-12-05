@@ -137,7 +137,7 @@
 				<p class="hidden font-mono text-[10px] text-slate-400 sm:flex sm:items-center sm:gap-1.5">
 					<span class="text-slate-300">TRANSFORMERS (2017)</span>
 					<span class="text-cyan-500/70">➔</span>
-					<span class="text-amber-300/90">FLASHATTENTION (2022–24)</span>
+					<span class="text-amber-300/90">FLASHATTENTION 1–4 (2022–26)</span>
 					<span class="text-cyan-500/70">➔</span>
 					<span class="text-violet-300/90">BLACKWELL / RDNA 4 (2026)</span>
 				</p>

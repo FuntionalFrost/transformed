@@ -69,13 +69,13 @@ export const ATTENTION_BOTTLENECKS: AttentionBottleneck[] = [
 		bottleneck2017:
 			'Standard attention materialized the intermediate N × N attention matrix into slow High-Bandwidth Memory (HBM). For an 8k context, this wrote gigabytes of temporary data per forward pass, saturating the GPU memory bus and triggering fatal Out-Of-Memory (OOM) crashes.',
 		breakthrough:
-			'FlashAttention-1/2/3 (Tri Dao et al.) introduced online softmax tiling. Attention is evaluated block-by-block directly inside ultra-fast on-chip SRAM (256 KB per SM), writing only the final output to HBM.',
+			'FlashAttention-1/2/3/4 (Tri Dao et al.) introduced online softmax tiling, Hopper TMA asynchrony, and Blackwell TMEM pipelining directly inside on-chip SRAM, writing only the final output to HBM.',
 		seaImpact:
 			'Reduces memory reads/writes from quadratic O(N²) to linear O(N). Enables agents to run thousands of fast, multi-turn tool calling loops without exhausting GPU memory.',
 		technologies: [
-			'FlashAttention 1-3',
+			'FlashAttention 1-4',
 			'Online Softmax Tiling',
-			'Hopper TMA Async',
+			'Hopper TMA / Blackwell TMEM',
 			'SRAM Bitboards'
 		],
 		labSimulatorId: 'flash',
@@ -89,14 +89,14 @@ export const ATTENTION_BOTTLENECKS: AttentionBottleneck[] = [
 		title: 'Tensor Core Efficiency & Micro-Precision',
 		shortTitle: 'Silicon FLOPs',
 		color: 'emerald',
-		stat2026: '73% A100/H100 MFU',
+		stat2026: '71%–78% H100/B200 MFU',
 		stat2017: '<25% MFU (Starved)',
 		bottleneck2017:
 			'Despite immense theoretical peak FLOPs, Tensor Cores spent 70–80% of their operational cycles idling, starved while waiting for memory loads across warp boundaries in FP32/FP16 precision.',
 		breakthrough:
-			'Hopper/Blackwell Tensor Memory Accelerators (TMA), warp specialization, ping-pong GEMM buffers, FP8 (E4M3/E5M2), and Blackwell NVFP4 block-microscaling.',
+			'Hopper/Blackwell Tensor Memory Accelerators (TMA & TMEM), warp specialization, ping-pong GEMM buffers, FP8 (E4M3/E5M2), and Blackwell NVFP4 block-microscaling.',
 		seaImpact:
-			'Sustained 73%+ Model FLOPs Utilization (MFU) reduces the wall-clock cost of test-time search (MCTS) and code generation by more than 4×, making exhaustive agent reasoning economically viable.',
+			'Sustained 71%–78% peak Model FLOPs Utilization (MFU) slashes the wall-clock cost of test-time search (MCTS) and code generation, making exhaustive agent reasoning economically viable.',
 		technologies: ['Blackwell NVFP4', 'Hopper WGMMA', 'FP8 E4M3', 'AMD RDNA 4 WMMA'],
 		labSimulatorId: 'precision',
 		labSimulatorName: 'Numerical Precision Explorer',
@@ -151,9 +151,9 @@ export const SEA_PILLARS: SeaPillar[] = [
 		outputArtifact: 'Tokenized embedding matrices (Q, K, V) with exact syntax position metadata',
 		keyMilestones: [
 			'Vaswani et al. (2017) Attention Is All You Need',
+			'Shazeer (2019) · Ainslie et al. (2023) MQA & GQA',
 			'Su et al. (2021) RoFormer / RoPE',
-			'DeepSeek (2024) Multi-Head Latent Attention',
-			'Gloeckle et al. (2024) Multi-Token Prediction'
+			'DeepSeek MLA & NSA / Hybrid Gated DeltaNet (2024–2026)'
 		],
 		labSimulatorId: 'rope',
 		labSimulatorName: 'RoPE & Context Simulator'
@@ -168,7 +168,7 @@ export const SEA_PILLARS: SeaPillar[] = [
 		challenge2017:
 			'GPU High-Bandwidth Memory (HBM) bandwidth could not keep up with quadratic attention memory traffic. Intermediate N × N matrix materialization starved Tensor Cores and triggered out-of-memory aborts on large files.',
 		solution2026:
-			'FlashAttention-1/2/3 online SRAM tiling, Hopper TMA asynchronous memory transfers, AMD RDNA 4 WMMA, and Blackwell NVFP4 microscaling maintain 73%+ Tensor Core MFU without HBM intermediate writes.',
+			'FlashAttention 1–4 online SRAM tiling, Hopper TMA & Blackwell TMEM pipelines, PagedAttention KV-cache virtualization, AMD RDNA 4 WMMA, and NVFP4 microscaling.',
 		progressiveHandOff:
 			'Provides the raw FLOPs and microsecond latency budget needed by Layer 3 to perform extensive test-time tree searches without timing out.',
 		runtimeStep: 'Step 2: Micro-Kernel Silicon Acceleration',
@@ -178,10 +178,10 @@ export const SEA_PILLARS: SeaPillar[] = [
 		outputArtifact:
 			'Attention output tensor (O = softmax(QK^T / √d_k) V) at peak silicon throughput',
 		keyMilestones: [
-			'NVIDIA Volta Tensor Cores (2017)',
-			'Tri Dao et al. FlashAttention-1/2/3 (2022–2024)',
-			'NVIDIA Hopper TMA & Blackwell NVFP4 (2024–2026)',
-			'AMD RDNA 4 WMMA Architecture (2025)'
+			'NVIDIA Volta & Ampere BF16 Tensor Cores (2017–2020)',
+			'Tri Dao et al. FlashAttention 1–4 (2022–2026)',
+			'Kwon et al. PagedAttention / vLLM (2023)',
+			'Blackwell NVFP4 & AMD RDNA 4 WMMA (2024–2025)'
 		],
 		labSimulatorId: 'flash',
 		labSimulatorName: 'FlashAttention SRAM Visualizer'
@@ -235,7 +235,7 @@ export const SEA_PILLARS: SeaPillar[] = [
 			'Chen et al. Codex & pass@k Evaluation (2021)',
 			'Bavarian et al. Fill-in-the-Middle (2022)',
 			'DeepSeek-R1 Group Relative Policy Optimization (2024–2025)',
-			'Haluptzok et al. CodeRL Verifier Feedback (2023)'
+			'Le et al. CodeRL & Multi-Turn Sandbox RL (2022–2025)'
 		],
 		labSimulatorId: 'grpo',
 		labSimulatorName: 'GRPO Advantage Simulator'
@@ -262,7 +262,7 @@ export const SEA_PILLARS: SeaPillar[] = [
 			'Yao et al. ReAct: Synergizing Reasoning and Acting (2022)',
 			'Jimenez et al. SWE-bench Agent Benchmark (2023)',
 			'Anthropic Model Context Protocol (MCP) (2024)',
-			'Industrial Micro-VM Ephemeral Agent Sandboxes (2025–2026)'
+			'Non-Autoregressive Typed Decisions & Micro-VMs (2025–2026)'
 		],
 		labSimulatorId: 'react',
 		labSimulatorName: 'ReAct Agent Loop Simulator'

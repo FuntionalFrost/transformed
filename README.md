@@ -47,7 +47,7 @@ It synthesizes academic computer science, hardware micro-architecture, and auton
 - **Framework**: [SvelteKit 2](https://kit.svelte.dev/) with [Svelte 5 Runes](https://svelte.dev/blog/svelte-5-released) (`$state`, `$derived`, `$props()`)
 - **Styling**: [Tailwind CSS 4](https://tailwindcss.com/) with hardware wafer dither textures and high-contrast dark theme
 - **Typography & Math**: [KaTeX](https://katex.org/) for mathematical typesetting and Fira Code for monospaced telemetry
-- **Component Primitives**: [Yaxa Svelte](https://github.com/yaxa-ui/yaxa-svelte)
+- **Component Primitives**: [Yaxa Svelte](https://github.com/FuntionalFrost/yaxa)
 - **Deployment Target**: Static HTML/CSS/JS export via `@sveltejs/adapter-static` (zero-runtime server required, deployable to Cloudflare Pages, GitHub Pages, Netlify, or Vercel)
 
 ---
@@ -105,7 +105,7 @@ transformed/
 │   ├── app.html                 # HTML shell, fonts, OpenGraph/Twitter meta
 │   ├── site.config.ts           # Centralized SEO & project metadata
 │   ├── routes/
-│   │   ├── +page.svelte         # Clean orchestrator (~170 lines)
+│   │   ├── +page.svelte         # Main timeline, matrix & simulator orchestrator
 │   │   ├── +layout.svelte       # App layout wrapper & SEO tags
 │   │   ├── layout.css           # Tailwind 4 theme, KaTeX scrollbars, wafer dither styles
 │   │   ├── llms.txt/+server.ts  # Prerendered LLM crawler context
@@ -115,7 +115,7 @@ transformed/
 │   └── lib/
 │       ├── types.ts             # TypeScript interfaces (Milestone, Equation, Category)
 │       ├── data/
-│       │   ├── timeline.ts      # Canonical database of 23 seminal milestones (2017–2026)
+│       │   ├── timeline.ts      # Canonical database of 32 seminal milestones (2017–2026)
 │       │   └── progressiveArchitecture.ts # 4 physical bottlenecks & 5-pillar SEA stack
 │       └── components/
 │           ├── KatexMath.svelte # Copyable mathematical equation renderer
@@ -126,7 +126,7 @@ transformed/
 │           ├── layout/          # Archive header & academic footer
 │           ├── stack/           # 5-Pillar Autonomous SEA Stack
 │           ├── views/           # Timeline flow, matrix grid & simulator suite
-│           └── interactive/     # 15 interactive simulators & calculators
+│           └── interactive/     # 15 interactive simulators & calculators (lazy-loaded)
 ├── static/
 │   ├── favicon.svg              # Bespoke silicon Attention Core vector mark
 │   └── images/
@@ -148,10 +148,11 @@ transformed/
 2. **Dao et al. (2022)** — _FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness_. NeurIPS 2022.
 3. **Dao (2023)** — _FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning_. ICLR 2024.
 4. **Shah et al. / Dao et al. (2024)** — _FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-Precision_.
-5. **DeepSeek-AI (2024)** — _DeepSeek-V2 / V3: Multi-Head Latent Attention (MLA) Architecture_.
-6. **Hoffmann et al. (2022)** — _Training Compute-Optimal Large Language Models (Chinchilla)_. NeurIPS 2022.
-7. **Yao et al. (2022)** — _ReAct: Synergizing Reasoning and Acting in Language Models_. ICLR 2023.
-8. **Shao et al. (2024)** — _DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models (GRPO)_.
+5. **Zadouri, Shah, Dao et al. (2026)** — _FlashAttention-4: Algorithm and Kernel Pipelining Co-Design for Asymmetric Hardware Scaling_.
+6. **Kwon et al. (2023)** — _Efficient Memory Management for Large Language Model Serving with PagedAttention_. SOSP 2023.
+7. **DeepSeek-AI (2024–2025)** — _Multi-Head Latent Attention (MLA), Native Sparse Attention (NSA) & GRPO_.
+8. **Hoffmann et al. (2022)** — _Training Compute-Optimal Large Language Models (Chinchilla)_. NeurIPS 2022.
+9. **Yao et al. (2022)** — _ReAct: Synergizing Reasoning and Acting in Language Models_. ICLR 2023.
 
 ---
 

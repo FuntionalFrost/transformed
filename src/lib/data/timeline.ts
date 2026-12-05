@@ -11,7 +11,7 @@ export const CATEGORIES: Record<CategoryId, CategoryInfo> = {
 		borderClass: 'border-cyan-500/40 hover:border-cyan-400',
 		iconName: 'Cpu',
 		description:
-			'Transformers, rotary embeddings, latent multi-head attention, and multi-token prediction.'
+			'Causal/bidirectional masking, MQA/GQA, Sparse MoE, RoPE, MLA, NSA, and hybrid linear attention.'
 	},
 	hardware: {
 		id: 'hardware',
@@ -23,7 +23,7 @@ export const CATEGORIES: Record<CategoryId, CategoryInfo> = {
 		borderClass: 'border-emerald-500/40 hover:border-emerald-400',
 		iconName: 'Zap',
 		description:
-			'Tensor Cores (Volta to Blackwell), AMD RDNA 4 WMMA, NVFP4 microscaling, FlashAttention 1-3 TMA async, and serving engines.'
+			'Tensor Cores (Volta to Blackwell), BF16/NVFP4, AMD RDNA 4 WMMA, PagedAttention, and FlashAttention 1–4.'
 	},
 	scaling: {
 		id: 'scaling',
@@ -35,7 +35,7 @@ export const CATEGORIES: Record<CategoryId, CategoryInfo> = {
 		borderClass: 'border-amber-500/40 hover:border-amber-400',
 		iconName: 'TrendingUp',
 		description:
-			'Chinchilla compute optimality, inference search scaling laws, MCTS, and Process Reward Models.'
+			'Kaplan & Chinchilla power laws, inference search scaling, MCTS, and Process Reward Models.'
 	},
 	training: {
 		id: 'training',
@@ -47,7 +47,7 @@ export const CATEGORIES: Record<CategoryId, CategoryInfo> = {
 		borderClass: 'border-violet-500/40 hover:border-violet-400',
 		iconName: 'GitPullRequest',
 		description:
-			'Causal LM on code, pass@k metrics, Fill-in-the-Middle (FIM), and critic-free GRPO.'
+			'Causal LM on code, pass@k, FIM, MTP, critic-free GRPO, and multi-turn sandbox self-play RL.'
 	},
 	'agent-loop': {
 		id: 'agent-loop',
@@ -59,7 +59,7 @@ export const CATEGORIES: Record<CategoryId, CategoryInfo> = {
 		borderClass: 'border-rose-500/40 hover:border-rose-400',
 		iconName: 'Terminal',
 		description:
-			'The ReAct cycle, deterministic AST patching, Model Context Protocol (MCP), and micro-VMs.'
+			'ReAct loops, deterministic AST patching, non-autoregressive typed decisions, MCP, and micro-VMs.'
 	}
 };
 
@@ -194,6 +194,66 @@ export const TIMELINE_MILESTONES: Milestone[] = [
 		metrics: [
 			{ label: 'Stack Symmetry', value: 'Decoder-Only', delta: 'no cross-attention' },
 			{ label: 'Prefix Caching', value: 'Incremental', delta: 'causal KV reuse' }
+		]
+	},
+	{
+		id: 'bidirectional-mlm-2018',
+		year: 2018,
+		period: 'Oct 2018',
+		title: 'Bidirectional Self-Attention & Masked Language Modeling (BERT)',
+		subtitle:
+			'Unmasked full-matrix self-attention denoising [MASK] spans via joint left-and-right context conditioning',
+		category: 'architecture',
+		authors: 'Devlin, Chang, Lee & Toutanova (Google AI Language)',
+		paperTitle: 'BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding',
+		paperRef: 'arXiv:1810.04805',
+		tags: [
+			'Bidirectional Attention',
+			'Masked Language Modeling',
+			'Encoder-Only',
+			'Denoising Pre-Training',
+			'Code Embeddings'
+		],
+		summary:
+			'While causal decoder-only models restrict visibility to past tokens for autoregressive generation, bidirectional encoder-only Transformers remove the upper-triangular causal mask entirely. By randomly masking ~15% of input tokens and reconstructing them from simultaneous left-and-right context, Masked Language Modeling (MLM) produced deep contextual representations for search, classification, and non-autoregressive inference.',
+		equations: [
+			{
+				label: 'Masked Language Modeling (MLM) Objective & Unmasked Attention',
+				latex:
+					'\\mathcal{L}_{\\text{MLM}}(\\theta) = -\\sum_{i \\in \\mathcal{M}} \\log P\\!\\left(x_i \\mid \\tilde{\\mathbf{x}}; \\theta\\right), \\quad M_{\\text{attn}} = \\mathbf{0}',
+				displayMode: true,
+				terms: [
+					{
+						symbol: '\\mathcal{M}',
+						name: 'Masked Token Subset',
+						explanation:
+							'Randomly corrupted ~15% token indices replaced by [MASK] or perturbed tokens in corrupted sequence \\tilde{\\mathbf{x}}.'
+					},
+					{
+						symbol: 'M_{\\text{attn}} = \\mathbf{0}',
+						name: 'Unmasked Bidirectional Matrix',
+						explanation:
+							'Every token attends symmetrically to all preceding and succeeding positions in a single parallel forward pass.'
+					}
+				]
+			}
+		],
+		architecturalShift: {
+			from: 'Unidirectional left-to-right token conditioning unable to inspect future tokens during representation learning',
+			to: 'Deep bidirectional encoder stacks learning joint two-sided context via [MASK] denoising',
+			mechanism:
+				'Evaluating unmasked all-to-all self-attention across corrupted sequences to predict masked spans from surrounding syntax.'
+		},
+		impactOnCodingAgents: [
+			'Established the architectural backbone for semantic code search embeddings, cross-encoder repository rerankers, and AST representation models (CodeBERT lineage).',
+			'Directly inspired Fill-in-the-Middle (FIM, 2022), discrete masked code diffusion (2025), and single-pass non-autoregressive typed decision encoders (2026).'
+		],
+		technicalDeepDive:
+			'Together with causal decoder-only pre-training earlier in 2018, BERT formalized the fundamental Transformer split: causal masks optimize open-ended token generation and prefix caching, whereas unmasked bidirectional encoders optimize dense state understanding, retrieval scoring, and O(1) discriminative classification.',
+		interactiveToolId: 'attention',
+		metrics: [
+			{ label: 'Context Visibility', value: 'Bidirectional', delta: 'joint left + right' },
+			{ label: 'Decision Decode Steps', value: '1 Forward Pass', delta: 'encoder classification' }
 		]
 	},
 	{

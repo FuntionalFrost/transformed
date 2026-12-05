@@ -40,6 +40,7 @@
 				<div class="mb-1 font-bold text-slate-300">Architecture</div>
 				<ul class="space-y-1 text-slate-500">
 					<li>• Vaswani et al. (2017) <em>Attention Is All You Need</em></li>
+					<li>• Radford & Devlin et al. (2018) <em>Causal LM & BERT</em></li>
 					<li>• Shazeer (2019) · Ainslie et al. (2023) <em>MQA & GQA</em></li>
 					<li>• Fedus et al. (2021) · Su et al. (2021) <em>Switch MoE & RoPE</em></li>
 					<li>• DeepSeek (2024–2025) <em>MLA & Native Sparse Attention</em></li>

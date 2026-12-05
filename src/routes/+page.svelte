@@ -26,7 +26,7 @@
 
 	const yearLabels: Record<number, string> = {
 		2017: '2017: Attention Revolution & Matrix Tensor Cores',
-		2018: '2018: Causal Decoder-Only Autoregressive Pre-Training',
+		2018: '2018: Causal Decoder Masking & Bidirectional Masked Encoders',
 		2019: '2019: Multi-Query Attention (MQA) & KV Bandwidth Compression',
 		2020: '2020: Empirical Scaling Laws, In-Context Learning & BF16 Ampere',
 		2021: '2021: Sparse MoE Routing, Relative Position (RoPE) & Code pass@k',

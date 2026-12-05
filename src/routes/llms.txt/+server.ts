@@ -65,36 +65,40 @@ export const GET = createLlmsTxtHandler({
 				'Vertical software engineering agent hierarchy connecting silicon to autonomous agency.',
 			links: [
 				{
-					title: 'Layer 1: Context Layer (Attention, RoPE, MLA, MTP)',
+					title: 'Layer 1: Context Layer (Attention, RoPE, GQA, MLA, NSA & DeltaNet)',
 					url: '/#timeline-section',
-					description: 'Working memory preserving code AST syntax across 1M+ tokens'
+					description:
+						'Working memory preserving code AST syntax across 1M+ tokens with sub-quadratic sparse & hybrid attention'
 				},
 				{
-					title: 'Layer 2: Hardware Engine (Tiled SRAM, Tensor Cores, NVFP4)',
+					title: 'Layer 2: Hardware Engine (Tiled SRAM, PagedAttention, NVFP4 & FA-4)',
 					url: '/#timeline-section',
-					description: 'High-throughput matrix acceleration sustaining 73%+ MFU'
+					description:
+						'High-throughput matrix acceleration and virtualized KV paging sustaining 71%–78%+ peak utilization'
 				},
 				{
-					title: 'Layer 3: Scaling & Search (Chinchilla, MCTS, PRMs)',
+					title: 'Layer 3: Scaling & Search (Kaplan, Chinchilla, MCTS, PRMs)',
 					url: '/#timeline-section',
-					description: 'Test-time compute scaling laws and Monte Carlo Tree Search'
+					description:
+						'Empirical power laws, test-time compute scaling, and Monte Carlo Tree Search'
 				},
 				{
-					title: 'Layer 4: Training & RL (Codex, FIM, GRPO)',
+					title: 'Layer 4: Training & RL (Codex, FIM, GRPO & Multi-Turn Sandbox RL)',
 					url: '/#timeline-section',
-					description: 'Fill-in-the-Middle and compiler-reward Group Relative Policy Optimization'
+					description: 'Fill-in-the-Middle, critic-free GRPO, and stateful repository self-play RL'
 				},
 				{
-					title: 'Layer 5: Agent Loop (ReAct, Tree-sitter Diffs, Micro-VMs)',
+					title: 'Layer 5: Agent Loop (ReAct, Tree-sitter Diffs, Typed Decisions & Micro-VMs)',
 					url: '/#timeline-section',
-					description: 'Autonomous tool cycles, surgical replacements, and Firecracker sandboxes'
+					description:
+						'Autonomous tool cycles, non-autoregressive System-1 routing, MCP, and Firecracker sandboxes'
 				}
 			]
 		}
 	],
 	notes: [
 		'Interactive Mathematical Simulator Suite available at https://attentionarchive.pages.dev/#simulator-lab',
-		'Full codebase repository: https://github.com/attentionarchive/attention-archive',
+		'Full codebase repository: https://github.com/FuntionalFrost/transformed',
 		'Built with Svelte 5 runes, KaTeX, and Yaxa UI'
 	]
 });
