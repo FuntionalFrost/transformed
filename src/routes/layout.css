@@ -15,6 +15,7 @@
 	body {
 		@apply bg-slate-950 text-slate-100 antialiased selection:bg-cyan-500/30 selection:text-cyan-200;
 		font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+		font-size-adjust: from-font;
 	}
 }
 
@@ -174,6 +175,13 @@
 	.spine-pulse-beam {
 		animation: none !important;
 		opacity: 0.3;
+	}
+}
+
+/* Reduce GPU compositor & battery overhead on mobile screens */
+@media (max-width: 640px) {
+	.spine-pulse-beam {
+		display: none;
 	}
 }
 

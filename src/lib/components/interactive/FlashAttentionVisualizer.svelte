@@ -74,9 +74,7 @@
 	});
 </script>
 
-<div
-	class="tensor-bracket rounded-xl border border-amber-500/35 bg-slate-900/90 p-5 shadow-2xl backdrop-blur-sm"
->
+<div class="tensor-bracket rounded-xl border border-amber-500/35 bg-slate-900/95 p-5 shadow-2xl">
 	<div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
 		<div>
 			<span

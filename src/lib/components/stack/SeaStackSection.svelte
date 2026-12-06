@@ -24,7 +24,7 @@
 </script>
 
 <section
-	class="relative mb-10 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/50 p-4 backdrop-blur-sm sm:p-6"
+	class="relative mb-10 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/80 p-4 sm:p-6"
 >
 	<!-- Subtle Silicon Wafer Dither Pattern -->
 	<div

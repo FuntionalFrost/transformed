@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { TIMELINE_MILESTONES, CATEGORIES } from '../lib/data/timeline';
 	import type { CategoryId, CategoryInfo, LabTabId, Milestone, NeuroDrugId } from '../lib/types';
-	import MilestoneModal from '../lib/components/MilestoneModal.svelte';
 	import ArchiveHeader from '../lib/components/layout/ArchiveHeader.svelte';
 	import ArchiveFooter from '../lib/components/layout/ArchiveFooter.svelte';
 	import HeroArchitectureDie from '../lib/components/hero/HeroArchitectureDie.svelte';
@@ -190,8 +189,15 @@
 		{/if}
 	</main>
 
-	<!-- Deep Dive Modal -->
-	<MilestoneModal milestone={activeModalMilestone} onClose={() => (activeModalMilestone = null)} />
+	<!-- Deep Dive Modal (lazy-loaded on first open) -->
+	{#if activeModalMilestone}
+		{#await import('../lib/components/MilestoneModal.svelte') then { default: MilestoneModal }}
+			<MilestoneModal
+				milestone={activeModalMilestone}
+				onClose={() => (activeModalMilestone = null)}
+			/>
+		{/await}
+	{/if}
 
 	<!-- Footer with Academic References -->
 	<ArchiveFooter />
