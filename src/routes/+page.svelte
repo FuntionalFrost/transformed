@@ -194,6 +194,12 @@
 		{#await import('../lib/components/MilestoneModal.svelte') then { default: MilestoneModal }}
 			<MilestoneModal
 				milestone={activeModalMilestone}
+				milestones={filteredMilestones}
+				onSelectMilestone={(m: Milestone) => (activeModalMilestone = m)}
+				onSelectTag={(tag: string) => {
+					searchQuery = tag;
+					activeModalMilestone = null;
+				}}
 				onClose={() => (activeModalMilestone = null)}
 			/>
 		{/await}

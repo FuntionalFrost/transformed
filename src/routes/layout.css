@@ -25,6 +25,18 @@
 	outline-offset: 2px;
 }
 
+/* Native Modal Dialog scroll containment & backdrop */
+dialog.milestone-dialog:modal {
+	overscroll-behavior: contain;
+}
+
+dialog.milestone-dialog::backdrop {
+	overflow: hidden;
+	overscroll-behavior: contain;
+	background-color: rgba(2, 6, 23, 0.82);
+	backdrop-filter: blur(8px);
+}
+
 /* Reduced Motion Respect (WCAG 2.3.3 Animation from Interactions) */
 @media (prefers-reduced-motion: reduce) {
 	*,

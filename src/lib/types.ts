@@ -48,6 +48,7 @@ export interface Milestone {
 	authors: string;
 	paperTitle?: string;
 	paperRef?: string;
+	paperUrl?: string;
 	tags: string[];
 	summary: string;
 	equations: {
