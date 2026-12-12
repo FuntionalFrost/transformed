@@ -202,8 +202,15 @@
 				></div>
 			</div>
 			<p class="mt-0.5 font-mono text-[10px] text-cyan-400/80">
-				Only caches low-rank vector c_t^KV (512-dim) + decoupled RoPE (64-dim). Fits in single GPU
-				memory!
+				Only caches low-rank vector c<sub>t</sub><sup>KV</sup> (512-dim) + decoupled RoPE (64-dim).
+				{#if mlaBytes <= 80}
+					Fits on a single 80 GB H100 GPU!
+				{:else if mlaBytes <= 141}
+					Fits on a single 141 GB H200 / 192 GB B200 GPU!
+				{:else}
+					Requires ~{Math.ceil(mlaBytes / 80)}× 80 GB H100s (vs. ~{Math.ceil(mhaBytes / 80)}× for
+					MHA).
+				{/if}
 			</p>
 		</div>
 	</div>

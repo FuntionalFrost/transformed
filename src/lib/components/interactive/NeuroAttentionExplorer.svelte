@@ -137,14 +137,14 @@
 			<span
 				class="font-bold {catecholamineLevel < 35
 					? 'text-rose-400'
-					: catecholamineLevel > 75
+					: catecholamineLevel > 65
 						? 'text-amber-400'
 						: 'text-emerald-400'}"
 			>
 				{#if catecholamineLevel < 35}
 					Deficient Tone (ADHD / Inattention & High Noise Floor)
-				{:else if catecholamineLevel > 75}
-					Hyper-Arousal (Rigid Fixation & Stress Gating)
+				{:else if catecholamineLevel > 65}
+					Hyper-Arousal (Reduced SNR & Stress Gating)
 				{:else}
 					Optimal Equilibrium (High Executive Working Memory & Signal Focus)
 				{/if}

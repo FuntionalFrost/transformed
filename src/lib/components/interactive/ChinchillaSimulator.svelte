@@ -67,7 +67,7 @@
 	<!-- Slider -->
 	<div class="mt-4">
 		<div class="mb-2 flex justify-between text-xs text-slate-300">
-			<span>Compute Budget ($C$):</span>
+			<span>Compute Budget (<span class="font-mono text-amber-300 italic">C</span>):</span>
 			<span class="font-mono font-bold text-amber-400"
 				>10<sup>{logCompute.toFixed(1)}</sup> FLOPs</span
 			>

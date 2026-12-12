@@ -26,7 +26,7 @@
 		<div
 			role="tablist"
 			aria-label="Interactive Simulator Selection"
-			class="flex flex-wrap gap-1 font-mono text-xs"
+			class="scrollbar-none flex w-full flex-nowrap gap-1.5 overflow-x-auto pb-1 font-mono text-xs sm:w-auto sm:flex-wrap sm:pb-0 [&>button]:shrink-0 [&>button]:whitespace-nowrap"
 		>
 			<button
 				type="button"

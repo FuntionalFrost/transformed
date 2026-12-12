@@ -197,6 +197,15 @@ dialog.milestone-dialog::backdrop {
 	}
 }
 
+/* Enlarge touch hit area for range sliders on touch devices without altering visual track height */
+@media (pointer: coarse) {
+	input[type='range'] {
+		height: 40px;
+		padding-block: 16px;
+		background-clip: content-box;
+	}
+}
+
 .flash-glow-cyan {
 	box-shadow: 0 0 30px -5px rgba(6, 182, 212, 0.3);
 }

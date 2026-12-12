@@ -100,7 +100,7 @@
 	];
 </script>
 
-<section class="relative mx-auto mb-12 max-w-5xl text-center">
+<section class="relative mx-auto mb-12 w-full max-w-5xl min-w-0 text-center">
 	<!-- Silicon Die Backplane & Radial Photonic Core Glow -->
 	<div
 		class="pointer-events-none absolute -top-16 left-1/2 -z-10 h-125 w-full max-w-4xl -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(6,182,212,0.14)_0%,rgba(245,158,11,0.06)_45%,transparent_75%)] blur-3xl"
@@ -128,9 +128,9 @@
 					<span class="ml-1 opacity-70">'{chip.year.toString().slice(2)}</span>
 				</button>
 
-				<!-- Floating HUD Tooltip on Hover (Opens downwards into open hero canvas) -->
+				<!-- Floating HUD Tooltip on Hover (Desktop only) -->
 				<div
-					class="pointer-events-none absolute top-full left-1/2 z-50 mt-2.5 -translate-x-1/2 -translate-y-1 opacity-0 transition-all duration-200 group-hover/chip:translate-y-0 group-hover/chip:opacity-100"
+					class="pointer-events-none absolute top-full left-1/2 z-50 mt-2.5 hidden -translate-x-1/2 -translate-y-1 opacity-0 transition-all duration-200 group-hover/chip:translate-y-0 group-hover/chip:opacity-100 sm:block"
 				>
 					<div
 						class="w-68 rounded-xl border border-slate-700/80 bg-slate-900/95 p-3 text-left shadow-2xl ring-1 ring-slate-700/50 backdrop-blur-xl"
@@ -158,9 +158,11 @@
 			</div>
 		{/each}
 
-		<span class="hidden px-2 text-slate-700 sm:inline">|</span>
-		<span class="hidden px-2 font-mono text-[11px] font-semibold text-slate-400 md:inline">
-			SYSTEMS & ARCHITECTURE ARCHIVE
+		<span class="hidden items-center gap-2 lg:inline-flex">
+			<span class="px-2 text-slate-700">|</span>
+			<span class="px-2 font-mono text-[11px] font-semibold text-slate-400">
+				SYSTEMS & ARCHITECTURE ARCHIVE
+			</span>
 		</span>
 	</div>
 
@@ -186,7 +188,7 @@
 
 	<!-- Monolithic Silicon Die Package (Unified Hardware Architecture) -->
 	<div
-		class="group relative mx-auto mt-8 max-w-4xl overflow-hidden rounded-2xl border transition-all duration-500 {isReactorSurging
+		class="group relative mx-auto mt-8 w-full max-w-4xl min-w-0 overflow-hidden rounded-2xl border transition-all duration-500 {isReactorSurging
 			? 'scale-[1.006] border-cyan-400/80 bg-slate-950 shadow-[0_0_60px_rgba(6,182,212,0.35)] ring-1 ring-cyan-400/70'
 			: 'border-slate-800/80 bg-slate-950/90 shadow-2xl hover:border-slate-700/90'}"
 	>
@@ -448,7 +450,7 @@
 									: 'text-violet-400'}
 
 					<div
-						class="flex flex-col justify-between p-4 transition-all duration-300 {isExpanded
+						class="flex min-w-0 flex-col justify-between p-4 transition-all duration-300 {isExpanded
 							? 'bg-slate-900/90 ring-1 ring-cyan-500/30'
 							: 'hover:bg-slate-900/70'} {isReactorSurging ? 'bg-slate-950/30' : ''}"
 					>

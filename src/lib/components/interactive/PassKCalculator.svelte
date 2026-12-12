@@ -158,7 +158,8 @@
 	>
 		<strong class="text-slate-200">The Power of Test-Time Verification:</strong> Notice how even if
 		individual candidate probability is low (e.g. 20%), an agent capable of generating and
-		sandboxing $k=10$ or $20$ candidate rollouts achieves over
+		sandboxing <span class="font-mono">k = 10</span> or <span class="font-mono">20</span> candidate
+		rollouts achieves
 		<span class="font-mono font-bold text-emerald-400">{(passAt20 * 100).toFixed(1)}%</span> probability
 		of solving the issue!
 	</p>

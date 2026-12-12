@@ -60,7 +60,7 @@
 
 	<!-- Speculative Head Hierarchy Visualizer -->
 	<div class="mt-4 rounded-lg border border-slate-800 bg-slate-950/70 p-4">
-		<div class="mb-3 flex items-center justify-between font-mono text-xs">
+		<div class="mb-3 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
 			<span class="font-bold text-slate-300">Parallel Prediction Head Branching:</span>
 			<span class="text-violet-300"
 				>Speculative Draft Horizon: {lookaheadK} future tokens per step</span
