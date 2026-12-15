@@ -44,7 +44,7 @@ It synthesizes academic computer science, hardware micro-architecture, and auton
 
 ## Tech Stack
 
-- **Framework**: [SvelteKit 2](https://kit.svelte.dev/) with [Svelte 5 Runes](https://svelte.dev/blog/svelte-5-released) (`$state`, `$derived`, `$props()`)
+- **Framework**: [SvelteKit 3](https://kit.svelte.dev/) with [Svelte 5 Runes](https://svelte.dev/blog/svelte-5-released) (`$state`, `$derived`, `$props()`)
 - **Styling**: [Tailwind CSS 4](https://tailwindcss.com/) with hardware wafer dither textures and high-contrast dark theme
 - **Typography & Math**: [KaTeX](https://katex.org/) for mathematical typesetting and Fira Code for monospaced telemetry
 - **Component Primitives**: [Yaxa Svelte](https://github.com/FuntionalFrost/yaxa)

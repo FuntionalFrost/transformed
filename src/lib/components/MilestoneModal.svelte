@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Milestone } from '../types';
 	import { CATEGORIES } from '../data/timeline';
-	import { generateBibtex, getPaperUrl } from '../utils/citations';
+	import { generateBibtex, getPaperLinks } from '../utils/citations';
 	import KatexMath from './KatexMath.svelte';
 	import SimulatorRenderer from './interactive/SimulatorRenderer.svelte';
 
@@ -20,7 +20,7 @@
 	let pressedOutside = false;
 
 	let category = $derived(milestone ? CATEGORIES[milestone.category] : null);
-	let paperUrl = $derived(milestone ? getPaperUrl(milestone) : null);
+	let paperLinks = $derived(milestone ? getPaperLinks(milestone) : []);
 	let copiedBibtex = $derived(milestone !== null && copiedBibtexId === milestone.id);
 
 	let currentIndex = $derived(milestone ? milestones.findIndex((m) => m.id === milestone.id) : -1);
@@ -130,18 +130,20 @@
 				>
 					{category.label}
 				</span>
-				{#if paperUrl}
+				{#if paperLinks.length > 0}
 					<!-- eslint-disable svelte/no-navigation-without-resolve -->
-					<a
-						href={paperUrl}
-						target="_blank"
-						rel="noreferrer"
-						class="inline-flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-950/40 px-2.5 py-0.5 font-mono text-xs text-cyan-300 transition-colors hover:border-cyan-400 hover:bg-cyan-900/50 hover:text-cyan-200"
-						title="Open paper or specification"
-					>
-						<span>{milestone.paperRef ?? 'Reference'}</span>
-						<span aria-hidden="true">↗</span>
-					</a>
+					{#each paperLinks as link (link.url)}
+						<a
+							href={link.url}
+							target="_blank"
+							rel="noreferrer"
+							class="inline-flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-950/40 px-2.5 py-0.5 font-mono text-xs text-cyan-300 transition-colors hover:border-cyan-400 hover:bg-cyan-900/50 hover:text-cyan-200"
+							title="Open paper or specification"
+						>
+							<span>{link.label}</span>
+							<span aria-hidden="true">↗</span>
+						</a>
+					{/each}
 					<!-- eslint-enable svelte/no-navigation-without-resolve -->
 				{:else if milestone.paperRef}
 					<span

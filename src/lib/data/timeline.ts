@@ -704,7 +704,7 @@ export const TIMELINE_MILESTONES: Milestone[] = [
 	{
 		id: 'flashattention-2022',
 		year: 2022,
-		period: 'Jun 2022',
+		period: 'May 2022',
 		title: 'FlashAttention: IO-Aware Exact Attention Optimization',
 		subtitle: 'Eliminating quadratic HBM read/write bottlenecks via SRAM tiling and online softmax',
 		category: 'hardware',
@@ -879,7 +879,7 @@ export const TIMELINE_MILESTONES: Milestone[] = [
 		category: 'training',
 		authors: 'Schulman et al. (PPO) & Code Alignment Researchers',
 		paperTitle: 'Proximal Policy Optimization Algorithms & Verifiable Code Rewards',
-		paperRef: 'arXiv:1707.06347',
+		paperRef: 'arXiv:1707.06347 · arXiv:2203.02155 · arXiv:2207.01780',
 		tags: ['PPO', 'RLHF', 'Verifiable Rewards', 'Compiler Feedback', 'Unit Test Assertions'],
 		summary:
 			'While general conversational LLMs require subjective human preference reward models, coding agents can be aligned using objective, binary ground truth from compilers, linters, and unit test runners.',
@@ -1394,7 +1394,7 @@ export const TIMELINE_MILESTONES: Milestone[] = [
 	{
 		id: 'mtp-2024',
 		year: 2024,
-		period: 'Aug 2024',
+		period: 'Apr 2024',
 		title: 'Multi-Token Prediction (MTP)',
 		subtitle: 'Enforcing long-range syntax tree lookahead and zero-overhead speculative decoding',
 		category: 'training',
@@ -1545,7 +1545,7 @@ export const TIMELINE_MILESTONES: Milestone[] = [
 		authors: 'DeepSeek AI (DeepSeek-R1-Zero / DeepSeek-R1)',
 		paperTitle:
 			'DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning',
-		paperRef: 'arXiv:2501.12948',
+		paperRef: 'arXiv:2402.03300 · arXiv:2501.12948',
 		tags: ['GRPO', 'Critic-Free', 'Reinforcement Learning', 'DeepSeek-R1', 'Verifiable Execution'],
 		summary:
 			'Standard PPO required an auxiliary Critic model equal in size to the Actor to estimate baseline state values, doubling VRAM requirements and suffering value drift on long bash logs. GRPO normalizes rewards across a group of G candidate rollouts.',
