@@ -164,9 +164,9 @@
 
 		<!-- Scale Annotations -->
 		<div class="mt-1 flex justify-between font-mono text-[10px] text-slate-500">
-			<span>0: Severe Inattention / Executive Drift</span>
-			<span>50: Therapeutic Target (Elvanse / Ritalin)</span>
-			<span>100: Excessive Stimulation</span>
+			<span>0<span class="hidden sm:inline">: Severe Inattention / Executive Drift</span></span>
+			<span>50<span class="hidden sm:inline">: Therapeutic Target (Elvanse / Ritalin)</span></span>
+			<span>100<span class="hidden sm:inline">: Excessive Stimulation</span></span>
 		</div>
 
 		<!-- Real-time Mathematical Equivalence Metrics -->

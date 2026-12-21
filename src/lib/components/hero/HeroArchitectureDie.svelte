@@ -384,14 +384,14 @@
 		<div class="relative z-10 border-t border-slate-800/80 bg-slate-950/90">
 			<!-- Progressive Explanation Control Bar -->
 			<div
-				class="flex flex-col justify-between gap-2 px-3.5 py-2.5 font-mono text-[11px] sm:flex-row sm:items-center sm:px-5"
+				class="flex flex-col justify-between gap-2 px-3.5 py-2.5 font-mono text-[11px] sm:px-5 lg:flex-row lg:items-center"
 			>
 				<div class="flex items-center gap-2">
-					<span class="h-2 w-2 rounded-full bg-cyan-400"></span>
+					<span class="h-2 w-2 shrink-0 rounded-full bg-cyan-400"></span>
 					<span class="font-bold tracking-wider text-slate-200 uppercase">
 						The 4 Physical Attention Bottlenecks
 					</span>
-					<span class="hidden text-slate-500 md:inline"
+					<span class="hidden text-slate-500 xl:inline"
 						>// 2017 Memory Wall ➔ 2026 Autonomous SEA</span
 					>
 				</div>
@@ -405,7 +405,7 @@
 						<button
 							type="button"
 							onclick={() => (bottleneckViewMode = 'progressive')}
-							class="cursor-pointer rounded px-2.5 py-0.5 transition-colors {bottleneckViewMode ===
+							class="cursor-pointer rounded px-2.5 py-0.5 whitespace-nowrap transition-colors {bottleneckViewMode ===
 							'progressive'
 								? 'bg-cyan-600 font-bold text-white shadow-sm'
 								: 'text-slate-400 hover:text-slate-200'}"
@@ -415,7 +415,7 @@
 						<button
 							type="button"
 							onclick={() => (bottleneckViewMode = 'telemetry')}
-							class="cursor-pointer rounded px-2.5 py-0.5 transition-colors {bottleneckViewMode ===
+							class="cursor-pointer rounded px-2.5 py-0.5 whitespace-nowrap transition-colors {bottleneckViewMode ===
 							'telemetry'
 								? 'bg-cyan-600 font-bold text-white shadow-sm'
 								: 'text-slate-400 hover:text-slate-200'}"
@@ -459,7 +459,7 @@
 								<span class="font-mono text-[10px] font-bold tracking-wider uppercase {titleColor}">
 									{b.title}
 								</span>
-								<span class="h-1.5 w-1.5 rounded-full {dotBg}"></span>
+								<span class="h-1.5 w-1.5 shrink-0 rounded-full {dotBg}"></span>
 							</div>
 
 							<div class="mt-1 flex flex-wrap items-baseline gap-2">

@@ -22,7 +22,7 @@
 
 <section
 	id="timeline-section"
-	class="sticky top-15 z-30 mb-6 transform-[translateZ(0)] scroll-mt-24 rounded-xl border border-slate-800/90 bg-slate-950/95 p-2.5 px-3 shadow-[0_16px_40px_rgba(0,0,0,0.85)] ring-1 ring-slate-800/60 backdrop-blur-md sm:top-19 sm:mb-8 sm:rounded-2xl sm:p-3.5 sm:px-5"
+	class="z-30 mb-6 transform-[translateZ(0)] scroll-mt-24 rounded-xl border border-slate-800/90 bg-slate-950/95 p-2.5 px-3 shadow-[0_16px_40px_rgba(0,0,0,0.85)] ring-1 ring-slate-800/60 backdrop-blur-md sm:sticky sm:top-19 sm:mb-8 sm:rounded-2xl sm:p-3.5 sm:px-5"
 >
 	<!-- Timeline Year Scrubber -->
 	<div class="scrollbar-none flex items-center gap-2 overflow-x-auto pb-2">

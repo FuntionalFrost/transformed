@@ -15,7 +15,7 @@
 	<div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
 		<div>
 			<h2 class="flex items-center gap-2 text-xl font-bold text-white">
-				<span class="h-2.5 w-2.5 animate-pulse rounded-full bg-cyan-400"></span>
+				<span class="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-cyan-400"></span>
 				Interactive Mathematical Simulator Suite
 			</h2>
 			<p class="mt-0.5 text-xs text-slate-400">

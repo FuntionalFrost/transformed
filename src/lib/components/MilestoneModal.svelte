@@ -198,7 +198,7 @@
 			<h2
 				class="flex items-center gap-2 text-base font-bold tracking-wider text-slate-200 uppercase"
 			>
-				<span class="h-2 w-2 rounded-full bg-cyan-400"></span>
+				<span class="h-2 w-2 shrink-0 rounded-full bg-cyan-400"></span>
 				Mathematical Formulations & Equations
 			</h2>
 
@@ -259,7 +259,7 @@
 			<h2
 				class="mb-3 flex items-center gap-2 text-base font-bold tracking-wider text-slate-200 uppercase"
 			>
-				<span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+				<span class="h-2 w-2 shrink-0 rounded-full bg-emerald-400"></span>
 				Architectural Paradigm Shift
 			</h2>
 			<div class="grid grid-cols-1 gap-4 font-mono text-xs md:grid-cols-2">
@@ -293,7 +293,7 @@
 			<h2
 				class="mb-3 flex items-center gap-2 text-base font-bold tracking-wider text-slate-200 uppercase"
 			>
-				<span class="h-2 w-2 rounded-full bg-violet-400"></span>
+				<span class="h-2 w-2 shrink-0 rounded-full bg-violet-400"></span>
 				Impact on Autonomous Software Engineering Agents (SEA)
 			</h2>
 			<ul class="space-y-2">
@@ -313,7 +313,7 @@
 			<h2
 				class="mb-3 flex items-center gap-2 text-base font-bold tracking-wider text-slate-200 uppercase"
 			>
-				<span class="h-2 w-2 rounded-full bg-amber-400"></span>
+				<span class="h-2 w-2 shrink-0 rounded-full bg-amber-400"></span>
 				Technical Deep Dive & Analysis
 			</h2>
 			<div
@@ -346,7 +346,9 @@
 				{/each}
 			</div>
 
-			<div class="flex flex-wrap items-center justify-between gap-2">
+			<div
+				class="sticky -bottom-4 -mx-4 mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 bg-slate-900/95 px-4 py-3 backdrop-blur-sm sm:-bottom-8 sm:-mx-8 sm:px-8"
+			>
 				{#if milestones.length > 1 && onSelectMilestone}
 					<div class="flex items-center gap-2 font-mono text-xs">
 						<button

@@ -34,9 +34,9 @@
 <div
 	class="group tensor-bracket milestone-card milestone-card-contain relative flex flex-col justify-between rounded-xl border p-3.5 transition-all duration-300 hover:shadow-2xl sm:p-5 {attentionType ===
 	'flash-attention'
-		? 'border-amber-400/80 bg-gradient-to-b from-slate-900/95 via-amber-950/20 to-slate-900/95 shadow-[0_0_35px_rgba(245,158,11,0.22)] ring-1 ring-amber-400/40'
+		? 'border-amber-400/80 bg-linear-to-b from-slate-900/95 via-amber-950/20 to-slate-900/95 shadow-[0_0_35px_rgba(245,158,11,0.22)] ring-1 ring-amber-400/40'
 		: attentionType === 'attention-core'
-			? 'border-cyan-400/80 bg-gradient-to-b from-slate-900/95 via-cyan-950/20 to-slate-900/95 shadow-[0_0_35px_rgba(6,182,212,0.22)] ring-1 ring-cyan-400/40'
+			? 'border-cyan-400/80 bg-linear-to-b from-slate-900/95 via-cyan-950/20 to-slate-900/95 shadow-[0_0_35px_rgba(6,182,212,0.22)] ring-1 ring-cyan-400/40'
 			: `bg-slate-900/85 hover:bg-slate-900/95 ${category.borderClass} ${category.glowClass}`}"
 >
 	<!-- Card Header -->
@@ -100,9 +100,9 @@
 			<div
 				class="relative my-3 overflow-hidden rounded-xl p-3 transition-all {attentionType ===
 				'flash-attention'
-					? 'border-2 border-amber-400/80 bg-gradient-to-r from-slate-950 via-amber-950/35 to-slate-950 shadow-[0_0_30px_rgba(245,158,11,0.25)] ring-1 ring-amber-400/40'
+					? 'border-2 border-amber-400/80 bg-linear-to-r from-slate-950 via-amber-950/35 to-slate-950 shadow-[0_0_30px_rgba(245,158,11,0.25)] ring-1 ring-amber-400/40'
 					: attentionType === 'attention-core'
-						? 'border-2 border-cyan-400/80 bg-gradient-to-r from-slate-950 via-cyan-950/35 to-slate-950 shadow-[0_0_30px_rgba(6,182,212,0.25)] ring-1 ring-cyan-400/40'
+						? 'border-2 border-cyan-400/80 bg-linear-to-r from-slate-950 via-cyan-950/35 to-slate-950 shadow-[0_0_30px_rgba(6,182,212,0.25)] ring-1 ring-cyan-400/40'
 						: 'attention-grid border border-slate-800/80 bg-slate-950/85 group-hover:border-slate-700/80'}"
 			>
 				<!-- Equation Header Bar: Label + Dedicated TeX Copy Button (Never overlaps math) -->
@@ -138,7 +138,7 @@
 
 				<!-- Equation Display Area: Full Width with Safe Horizontal Scroll -->
 				<div
-					class="w-full max-w-full [scrollbar-width:thin] overflow-x-auto overflow-y-hidden py-1 text-center"
+					class="w-full max-w-full scrollbar-thin overflow-x-auto overflow-y-hidden py-1 text-center"
 				>
 					<KatexMath latex={milestone.equations[0].latex} displayMode={true} copyable={false} />
 				</div>
@@ -151,11 +151,11 @@
 		>
 			<div class="flex items-start gap-1.5 text-rose-400/90">
 				<span class="shrink-0 font-bold">From:</span>
-				<span class="line-clamp-1 text-slate-400">{milestone.architecturalShift.from}</span>
+				<span class="line-clamp-2 text-slate-400">{milestone.architecturalShift.from}</span>
 			</div>
 			<div class="flex items-start gap-1.5 text-emerald-400">
 				<span class="shrink-0 font-bold">To:</span>
-				<span class="line-clamp-1 text-slate-200">{milestone.architecturalShift.to}</span>
+				<span class="line-clamp-2 text-slate-200">{milestone.architecturalShift.to}</span>
 			</div>
 		</div>
 

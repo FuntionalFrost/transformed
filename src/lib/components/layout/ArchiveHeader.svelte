@@ -16,7 +16,7 @@
 	<div
 		class="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:h-16 sm:gap-4 sm:px-6"
 	>
-		<div class="flex items-center gap-2 sm:gap-3">
+		<div class="flex min-w-0 items-center gap-2 sm:gap-3">
 			<div
 				class="group relative flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-cyan-500/40 bg-linear-to-br from-slate-900 via-slate-950 to-cyan-950/40 shadow-[0_0_15px_rgba(6,182,212,0.2)] ring-1 ring-cyan-400/20 transition-all duration-300 hover:border-cyan-400 hover:shadow-[0_0_20px_rgba(6,182,212,0.35)] sm:h-9 sm:w-9"
 			>
@@ -123,11 +123,11 @@
 					<circle cx="16" cy="6.5" r="1.4" fill="#22d3ee" />
 				</svg>
 			</div>
-			<div>
+			<div class="min-w-0">
 				<span
 					class="flex items-center gap-1.5 text-xs font-black tracking-wider text-white uppercase sm:gap-2 sm:text-base"
 				>
-					<span class="whitespace-nowrap">Attention Archive</span>
+					<span class="truncate">Attention Archive</span>
 					<span
 						class="xs:inline-flex hidden rounded-full border border-cyan-400/50 bg-cyan-500/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-cyan-300 sm:px-2 sm:text-[10px]"
 					>
@@ -145,7 +145,7 @@
 		</div>
 
 		<!-- Actions: View Mode Toggles & GitHub Link -->
-		<div class="flex items-center gap-1.5 sm:gap-2">
+		<div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
 			<!-- View Mode Toggles -->
 			<div
 				class="flex items-center gap-0.5 rounded-lg border border-slate-800 bg-slate-900/90 p-0.5 sm:gap-1 sm:p-1"
@@ -154,13 +154,13 @@
 					type="button"
 					onclick={() => onSwitchViewMode('timeline')}
 					aria-pressed={viewMode === 'timeline'}
-					class="flex items-center gap-1 rounded-md px-2 py-1 font-mono text-[11px] transition-colors sm:gap-1.5 sm:px-3 sm:text-xs {viewMode ===
+					class="flex items-center gap-1 rounded-md px-1.5 py-1 font-mono text-[10px] transition-colors sm:gap-1.5 sm:px-3 sm:text-xs {viewMode ===
 					'timeline'
 						? 'bg-cyan-600 font-bold text-white shadow-sm'
 						: 'text-slate-400 hover:text-slate-200'}"
 				>
 					<svg
-						class="h-3.5 w-3.5 shrink-0 opacity-80"
+						class="hidden h-3.5 w-3.5 shrink-0 opacity-80 min-[420px]:block"
 						viewBox="0 0 24 24"
 						fill="none"
 						stroke="currentColor"
@@ -180,13 +180,13 @@
 					type="button"
 					onclick={() => onSwitchViewMode('grid')}
 					aria-pressed={viewMode === 'grid'}
-					class="flex items-center gap-1 rounded-md px-2 py-1 font-mono text-[11px] transition-colors sm:gap-1.5 sm:px-3 sm:text-xs {viewMode ===
+					class="flex items-center gap-1 rounded-md px-1.5 py-1 font-mono text-[10px] transition-colors sm:gap-1.5 sm:px-3 sm:text-xs {viewMode ===
 					'grid'
 						? 'bg-cyan-600 font-bold text-white shadow-sm'
 						: 'text-slate-400 hover:text-slate-200'}"
 				>
 					<svg
-						class="h-3.5 w-3.5 shrink-0 opacity-80"
+						class="hidden h-3.5 w-3.5 shrink-0 opacity-80 min-[420px]:block"
 						viewBox="0 0 24 24"
 						fill="none"
 						stroke="currentColor"
@@ -206,13 +206,13 @@
 					type="button"
 					onclick={() => onSwitchViewMode('lab')}
 					aria-pressed={viewMode === 'lab'}
-					class="flex items-center gap-1 rounded-md px-2 py-1 font-mono text-[11px] transition-colors sm:gap-1.5 sm:px-3 sm:text-xs {viewMode ===
+					class="flex items-center gap-1 rounded-md px-1.5 py-1 font-mono text-[10px] transition-colors sm:gap-1.5 sm:px-3 sm:text-xs {viewMode ===
 					'lab'
 						? 'bg-cyan-600 font-bold text-white shadow-sm'
 						: 'text-slate-400 hover:text-slate-200'}"
 				>
 					<svg
-						class="h-3.5 w-3.5 shrink-0 opacity-80"
+						class="hidden h-3.5 w-3.5 shrink-0 opacity-80 min-[420px]:block"
 						viewBox="0 0 24 24"
 						fill="none"
 						stroke="currentColor"

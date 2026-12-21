@@ -146,9 +146,9 @@
 			class="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-slate-800 accent-cyan-400"
 		/>
 		<div class="mt-1 flex justify-between font-mono text-[10px] text-slate-500">
-			<span>2k (Attention Is All You Need)</span>
-			<span>32k (FlashAttention-1)</span>
-			<span>128k (FlashAttention 2–4 Monorepos)</span>
+			<span>2k<span class="hidden sm:inline"> (Attention Is All You Need)</span></span>
+			<span>32k<span class="hidden sm:inline"> (FlashAttention-1)</span></span>
+			<span>128k<span class="hidden sm:inline"> (FlashAttention 2–4 Monorepos)</span></span>
 		</div>
 	</div>
 

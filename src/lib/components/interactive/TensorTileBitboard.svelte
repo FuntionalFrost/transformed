@@ -299,11 +299,15 @@
 							</span>
 						</div>
 						<div class="flex items-center justify-between">
-							<span class="text-slate-400">Attention Weight ($P_{'{i,j}'}$):</span>
+							<span class="text-slate-400"
+								>Attention Weight (<span class="font-mono italic">P<sub>i,j</sub></span>):</span
+							>
 							<span class="font-bold text-cyan-300">{activeCell.weight.toFixed(4)}</span>
 						</div>
 						<div class="flex items-center justify-between">
-							<span class="text-slate-400">Raw Dot-Product ($S_{'{i,j}'}$):</span>
+							<span class="text-slate-400"
+								>Raw Dot-Product (<span class="font-mono italic">S<sub>i,j</sub></span>):</span
+							>
 							<span class="font-mono text-slate-200">{activeCell.logit.toFixed(2)}</span>
 						</div>
 						<div

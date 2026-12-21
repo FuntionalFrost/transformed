@@ -114,7 +114,7 @@ export const ATTENTION_BOTTLENECKS: AttentionBottleneck[] = [
 		bottleneck2017:
 			'Standard Multi-Head Attention (MHA) required caching full Key and Value tensors for every token, head, and layer. At 128k context, KV-caches demanded tens of gigabytes per concurrent agent session, bottlenecking server concurrency.',
 		breakthrough:
-			'Multi-Head Latent Attention (MLA, DeepSeek-V2/V3) compresses Key and Value projections into a single low-rank latent vector c_t^{KV} ∈ ℝ^{512}, with decoupled rotary position keys.',
+			'Multi-Head Latent Attention (MLA, DeepSeek-V2/V3) compresses Key and Value projections into a single low-rank latent vector cₜᴷⱽ ∈ ℝ⁵¹², with decoupled rotary position keys.',
 		seaImpact:
 			'Cuts active inference KV-cache VRAM by 92%. A single GPU server can host 10× more concurrent autonomous agent worker threads exploring parallel refactoring branches.',
 		technologies: [
@@ -126,7 +126,7 @@ export const ATTENTION_BOTTLENECKS: AttentionBottleneck[] = [
 		labSimulatorId: 'mla',
 		labSimulatorName: 'MLA Latent KV Calculator',
 		deepDive:
-			'In standard MHA, each token appends 2 × n_{layers} × n_{heads} × d_k floats to GPU memory. DeepSeek MLA projects keys and values into a shared latent space c_t^{KV} = W^{DKV} h_t of dimension d_c = 512. During matrix multiplication, the projection matrix W^{UK} is absorbed directly into the query weights Q, allowing the runtime to store only the compressed latent vector in VRAM.'
+			'In standard MHA, each token appends 2 × n_layers × n_heads × d_k floats to GPU memory. DeepSeek MLA projects keys and values into a shared latent space cₜᴷⱽ = Wᵈᴷⱽ hₜ of dimension d_c = 512. During matrix multiplication, the projection matrix Wᵁᴷ is absorbed directly into the query weights Q, allowing the runtime to store only the compressed latent vector in VRAM.'
 	}
 ];
 
